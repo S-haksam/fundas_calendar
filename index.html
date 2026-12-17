@@ -1,0 +1,2576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c82032">
+  <title>FUNDAS PROMO CALENDAR</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #352326;
+      --muted: #806f70;
+      --paper: #fff9f7;
+      --surface: #fff;
+      --line: #f0e2e1;
+      --green: #c82032;
+      --green-dark: #a7192a;
+      --lime: #ffd84c;
+      --orange: #e84d56;
+      --shadow: 0 16px 42px rgba(80, 24, 31, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(200, 32, 50, .28);
+      outline-offset: 2px;
+    }
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px max(24px, calc((100% - 1360px) / 2));
+      background: var(--green);
+      color: white;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--green-dark);
+      font-weight: 800;
+      letter-spacing: -.08em;
+    }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+    .brand-subtitle { color: #ffe8e5; font-size: 12px; }
+    .brand-avatar { position: relative; display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--lime); color: var(--green-dark); font-size: 13px; font-weight: 800; }
+    .brand-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .topbar .button-secondary {
+      border-color: rgba(255,255,255,.25);
+      background: transparent;
+      color: white;
+    }
+    .topbar .button-secondary:hover { background: rgba(255,255,255,.1); }
+    .lock-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #ffe8e5;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+    main { max-width: 1360px; margin: auto; padding: 38px 24px 56px; }
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 27px;
+    }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.12; }
+    .intro-copy { max-width: 530px; margin: 10px 0 0; color: var(--muted); }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+    .button:hover { background: var(--green-dark); }
+    .button:active { transform: translateY(1px); }
+    .button-secondary {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .button-secondary:hover { background: #fff3f1; }
+    .button-small { min-height: 36px; padding: 0 11px; font-size: 13px; }
+    .button-danger { border-color: #f0d7cf; background: #fff8f5; color: #a64e32; }
+    .button-danger:hover { background: #ffede6; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      align-items: start;
+      gap: 20px;
+    }
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .calendar-panel { padding: 22px 24px 24px; }
+    .calendar-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .month-control { display: flex; align-items: center; gap: 12px; }
+    .month-heading { min-width: 168px; }
+    .month-heading h2 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
+    .month-heading p { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+    .arrow-group { display: flex; gap: 5px; }
+    .icon-button {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      font-size: 18px;
+    }
+    .icon-button:hover { background: #fff3f1; }
+    .filters { display: flex; gap: 8px; }
+    .select {
+      height: 38px;
+      padding: 0 30px 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    .weekdays, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .weekdays { margin-bottom: 5px; }
+    .weekdays span {
+      padding: 8px 0;
+      color: #947f80;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .day-cell {
+      position: relative;
+      display: flex;
+      min-height: 112px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-right: 0;
+      border-bottom: 0;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      transition: background .12s;
+    }
+    .day-cell:nth-child(7n) { border-right: 1px solid var(--line); }
+    .day-cell:nth-last-child(-n+7) { border-bottom: 1px solid var(--line); }
+    .day-cell:hover { background: #fff7eb; }
+    .day-cell.outside { background: #fffdfb; color: #b9acad; }
+    .day-cell.selected { z-index: 1; background: #fff6cf; box-shadow: inset 0 0 0 2px var(--green); }
+    .day-cell.status-confirmed { background: #eaf5ec; }
+    .day-cell.status-not-confirmed { background: #f0f1f2; }
+    .day-cell.status-done { background: #fff0df; }
+    .day-cell.status-pending { background: #f7edf0; }
+    .day-cell.status-confirmed.selected { background: #dcefe0; }
+    .day-cell.status-not-confirmed.selected { background: #e5e8ea; }
+    .day-cell.status-done.selected { background: #ffe6c9; }
+    .day-cell.status-pending.selected { background: #f0dfe5; }
+    .day-cell.outside.status-confirmed, .day-cell.outside.status-not-confirmed,
+    .day-cell.outside.status-done, .day-cell.outside.status-pending { opacity: .64; }
+    .day-cell.today .day-number { background: var(--green); color: white; }
+    .day-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; font-size: 13px; }
+    .day-plan-list { display: grid; width: 100%; gap: 3px; overflow: hidden; }
+    .day-plan-title { overflow: hidden; padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,.7); color: #49373a; font-size: 10px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+    .day-plan-more { color: #665458; font-size: 9px; font-weight: 700; }
+    .event-markers { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 3px; }
+    .event-marker { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+    .event-marker:nth-child(2) { background: #f0bd24; }
+    .event-marker:nth-child(3) { background: #c82032; }
+    .event-marker.status-confirmed { background: #39834b; }
+    .event-marker.status-not-confirmed { background: #8d9297; }
+    .event-marker.status-done { background: #e98226; }
+    .event-marker.status-pending { background: #792d40; }
+    .event-count { color: #806f70; font-size: 10px; }
+    .calendar-legend {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .calendar-legend .event-marker { background: var(--orange); }
+    .sidebar { display: grid; gap: 18px; }
+    .side-panel { padding: 20px; }
+    .side-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
+    .side-title-row h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .count-badge {
+      display: inline-grid;
+      min-width: 25px;
+      height: 25px;
+      padding: 0 7px;
+      place-items: center;
+      border-radius: 20px;
+      background: #fff3c4;
+      color: #8b5a00;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .selected-date-label { margin: -7px 0 15px; color: var(--muted); font-size: 12px; }
+    .plan-list { display: grid; gap: 9px; }
+    .plan-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--orange);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .plan-card:nth-child(3n+2) { border-left-color: #e4b51b; }
+    .plan-card:nth-child(3n) { border-left-color: #c82032; }
+    .plan-card.status-confirmed { border-left-color: #39834b; }
+    .plan-card.status-not-confirmed { border-left-color: #8d9297; }
+    .plan-card.status-done { border-left-color: #e98226; }
+    .plan-card.status-pending { border-left-color: #792d40; }
+    .event-marker.status-confirmed { background: #39834b; }
+    .event-marker.status-not-confirmed { background: #8d9297; }
+    .event-marker.status-done { background: #e98226; }
+    .event-marker.status-pending { background: #792d40; }
+    .plan-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .plan-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .plan-meta { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .plan-notes { margin: 8px 0 0; color: #665458; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .plan-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .plan-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1px solid transparent; border-radius: 20px; font-size: 10px; font-weight: 800; }
+    .tag-semester-1 { border-color: #c82032; background: #fff0ef; color: #a7192a; }
+    .tag-semester-2 { border-color: #d3a80a; background: #fff5c9; color: #755700; }
+    .tag-club { border-color: #3173c8; background: #eaf3ff; color: #225ca6; }
+    .tag-company { border-color: var(--company-color, #758078); background: #fff; color: #352326; }
+    .tag-confirmed { background: #e7f4e8; color: #28703a; }
+    .tag-not-confirmed { background: #eef0f2; color: #646a70; }
+    .tag-done { background: #fff0df; color: #a64e12; }
+    .tag-pending { background: #f5e8ec; color: #792d40; }
+    .allocated-star { color: #c18b00; font-weight: 900; }
+    .month-allocated { display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .month-allocated h3 { margin: 0; font-size: 14px; }
+    .month-allocated-list { display: grid; gap: 8px; }
+    .month-allocated-item { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fffdfa; }
+    .month-allocated-item .plan-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .status-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 10px; }
+    .status-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .status-dot-swatch { width: 8px; height: 8px; border-radius: 50%; }
+    .semester-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .semester-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .plan-actions { display: flex; flex-shrink: 0; gap: 5px; }
+    .text-button {
+      padding: 2px 4px;
+      border: 0;
+      background: transparent;
+      color: #ae2635;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .text-button:hover { color: var(--green-dark); text-decoration: underline; }
+    .empty-state {
+      padding: 19px 12px;
+      border: 1px dashed #ead9d7;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+    .empty-state strong { display: block; margin-bottom: 4px; color: #5f4144; }
+    .upcoming-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 11px;
+      padding: 11px 0;
+      border-top: 1px solid #f3e9e8;
+    }
+    .upcoming-item:first-child { border-top: 0; padding-top: 0; }
+    .upcoming-date {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      border-radius: 9px;
+      background: #fff3c4;
+      color: #8b5a00;
+    }
+    .upcoming-date strong { font-size: 16px; line-height: 1.1; }
+    .upcoming-date span { font-size: 10px; text-transform: uppercase; }
+    .upcoming-copy { min-width: 0; align-self: center; }
+    .upcoming-copy strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .upcoming-copy span { color: var(--muted); font-size: 11px; }
+    .storage-note {
+      display: flex;
+      gap: 9px;
+      padding: 13px 15px;
+      border: 1px solid #f0e2c7;
+      border-radius: 12px;
+      background: #fffaf0;
+      color: #74676a;
+      font-size: 11px;
+    }
+    .storage-note strong { color: #8c2732; }
+    .notice {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      max-width: min(390px, calc(100vw - 40px));
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #71202b;
+      box-shadow: var(--shadow);
+      color: white;
+      font-size: 13px;
+    }
+    .notice[hidden] { display: none; }
+    dialog {
+      width: min(480px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 17px;
+      box-shadow: 0 24px 80px rgba(15, 30, 21, .24);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(57, 14, 21, .5); backdrop-filter: blur(2px); }
+    .dialog-header { display: flex; justify-content: space-between; gap: 15px; padding: 21px 23px 15px; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 20px; }
+    .dialog-header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .dialog-body { display: grid; gap: 14px; padding: 20px 23px 23px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: #6a4e52; font-size: 12px; font-weight: 700; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #e9dddd;
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .field-hint { color: var(--muted); font-size: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 3px; }
+    .dialog-error { min-height: 17px; margin: -5px 0 0; color: #a64e32; font-size: 12px; }
+    .dialog-close { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #fff1ef; font-size: 18px; }
+    .print-only { display: none; }
+    [hidden] { display: none !important; }
+    .view-switcher { display: flex; gap: 5px; width: max-content; margin: -4px 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .view-button { min-width: 90px; min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: #705d60; font-size: 13px; font-weight: 700; }
+    .view-button[aria-selected="true"] { background: var(--green); color: white; }
+    .year-view { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .year-month { padding: 16px; }
+    .year-month-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .year-month-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .year-month-header h2 { margin: 0; font-size: 17px; }
+    .year-month-header button { padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--green); font-size: 11px; font-weight: 700; }
+    .mini-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .mini-weekday, .mini-day { display: grid; min-height: 25px; place-items: center; color: #806f70; font-size: 10px; }
+    .mini-weekday { color: #9a8586; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .mini-day { position: relative; border: 0; border-radius: 50%; background: transparent; }
+    .mini-day.has-plans { background: #fff0bd; color: #8a2934; font-weight: 800; }
+    .mini-day.status-confirmed { border-radius: 6px; background: #eaf5ec; color: #28703a; }
+    .mini-day.status-not-confirmed { border-radius: 6px; background: #eef0f2; color: #646a70; }
+    .mini-day.status-done { border-radius: 6px; background: #fff0df; color: #a64e12; }
+    .mini-day.status-pending { border-radius: 6px; background: #f5e8ec; color: #792d40; }
+    .mini-day:hover { background: #ffe5e1; }
+    .year-events { display: grid; gap: 7px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .year-event { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; gap: 6px; align-items: start; color: #594548; font-size: 11px; }
+    .year-event-date { padding: 0; border: 0; background: transparent; color: var(--green); font-weight: 800; text-align: left; }
+    .year-event-details { display: grid; min-width: 0; gap: 2px; }
+    .year-event-title { overflow-wrap: anywhere; font-weight: 700; }
+    .year-event-meta, .year-event-notes { color: #806f70; font-size: 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .year-event .plan-tags { margin-top: 3px; }
+    .year-event-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+    .year-event-actions .text-button { padding: 1px 3px; font-size: 10px; }
+    .year-event.allocated { border-left: 2px solid #e4b51b; padding-left: 4px; }
+    .year-event.status-confirmed .year-event-date { color: #39834b; }
+    .year-event.status-not-confirmed .year-event-date { color: #8d9297; }
+    .year-event.status-done .year-event-date { color: #e98226; }
+    .year-event.status-pending .year-event-date { color: #792d40; }
+    .year-empty { color: var(--muted); font-size: 11px; }
+    .date-view { display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+    .date-view-panel { padding: 22px; }
+    .date-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .date-navigation h2 { margin: 0; font-size: 20px; }
+    .date-picker { width: 100%; min-height: 42px; margin: 16px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+    .about-panel { margin-top: 20px; padding: 22px 24px; }
+    .about-panel h2 { margin: 0 0 7px; font-size: 20px; }
+    .about-panel > p { max-width: 760px; margin: 0; color: var(--muted); }
+    .admin-tools { display: grid; grid-template-columns: minmax(200px, .7fr) minmax(0, 1.3fr); gap: 18px; margin-top: 17px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .admin-tools h3 { margin: 0 0 5px; font-size: 14px; }
+    .admin-tools p { margin: 0 0 9px; color: var(--muted); font-size: 12px; }
+    .profile-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .profile-controls input { width: 100%; font-size: 12px; }
+    .about-editor { display: grid; gap: 8px; }
+    .about-editor textarea { width: 100%; min-height: 78px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; resize: vertical; }
+    .admin-label { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .admin-tools > div, .admin-tools > .about-editor { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fffaf9; }
+    .admin-tools > .about-editor[style*="grid-column"] { grid-column: 1 / -1; }
+    .profile-preview { display: grid; width: 72px; height: 72px; margin: 0 0 10px; place-items: center; overflow: hidden; border: 3px solid white; border-radius: 50%; background: #fff0ef; box-shadow: 0 2px 10px rgba(80,24,31,.14); color: var(--green); font-weight: 800; }
+    .profile-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .print-range-only { display: none; }
+    .print-year { break-after: page; }
+    .print-year:last-child { break-after: auto; }
+    .print-year > h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 2px solid var(--green); }
+    .print-month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .print-month { padding: 7px; border: 1px solid var(--line); border-radius: 8px; break-inside: avoid; }
+    .print-month h3 { margin: 0 0 4px; font-size: 11px; }
+    .print-month ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+    .print-month li { padding: 3px 4px; border-left: 2px solid var(--green); background: #fff9f7; font-size: 8px; line-height: 1.3; overflow-wrap: anywhere; }
+    .print-month li strong { display: block; font-size: 8px; }
+    .print-month li span { color: #665458; }
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 285px; gap: 14px; }
+      .calendar-panel { padding: 18px; }
+      .day-cell { min-height: 94px; padding: 6px; }
+      .year-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 12px 16px; }
+      .lock-status { display: none; }
+      main { padding: 27px 14px 40px; }
+      .intro { align-items: flex-start; flex-direction: column; gap: 16px; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: 1fr 1fr; align-items: start; }
+      .sidebar .storage-note { grid-column: 1 / -1; }
+      .date-view { grid-template-columns: 1fr; }
+      .admin-tools { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .brand-subtitle { display: none; }
+      .topbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .brand-name { font-size: 13px; white-space: nowrap; }
+      .top-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .topbar .button { min-height: 36px; padding: 0 10px; font-size: 12px; }
+      .calendar-toolbar { align-items: flex-start; flex-direction: column; }
+      .month-control { width: 100%; justify-content: space-between; }
+      .filters { width: 100%; }
+      .filters .select { flex: 1; }
+      .day-cell { min-height: 78px; padding: 4px; gap: 3px; }
+      .day-number { width: 24px; height: 24px; font-size: 12px; }
+      .day-plan-list { gap: 2px; }
+      .day-plan-title { padding: 2px 3px; font-size: 8px; }
+      .day-plan-title:nth-child(n+3) { display: none; }
+      .event-markers { gap: 3px; padding-left: 2px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .sidebar .storage-note { grid-column: auto; }
+      .calendar-panel { padding: 13px 10px 16px; }
+      .weekdays span { font-size: 9px; }
+      .form-row { grid-template-columns: 1fr; }
+      .year-view { grid-template-columns: 1fr; gap: 10px; }
+      .year-month { padding: 13px; }
+      .view-switcher { width: 100%; }
+      .view-button { flex: 1; min-width: 0; }
+      .about-panel { padding: 18px; }
+    }
+    @page { size: landscape; margin: 12mm; }
+    @media print {
+      body { background: white; color: #17241d; font-size: 10pt; }
+      .topbar { min-height: auto; padding: 0 0 12px; border-bottom: 2px solid #c82032; background: white; color: #352326; }
+      .brand-avatar { width: 34px; height: 34px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .brand-subtitle { color: #806f70; }
+      .top-actions, .intro .button, .intro-copy, .calendar-toolbar .arrow-group, .filters,
+      .sidebar, .calendar-legend, .event-markers, .notice, dialog, .print-hide, .view-switcher,
+      .admin-tools, .year-toolbar select, .year-month-header button, .date-picker,
+      .date-navigation .icon-button, .plan-actions, #addDatePlanButton { display: none !important; }
+      main { max-width: none; padding: 17px 0 0; }
+      .intro { display: block; margin: 0 0 13px; }
+      .eyebrow { margin-bottom: 3px; }
+      h1 { font-size: 23pt; }
+      .workspace { display: block; }
+      .panel { border: 0; border-radius: 0; box-shadow: none; }
+      .calendar-panel { padding: 0; }
+      .calendar-toolbar { margin-bottom: 8px; }
+      .month-heading h2 { font-size: 17pt; }
+      .month-heading p { font-size: 9pt; }
+      .day-cell { min-height: 80px; padding: 5px; border-color: #d9ded6; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .day-cell.outside { background: #fffdfb !important; color: #b9acad !important; }
+      .day-cell.selected { background: white !important; box-shadow: none; }
+      .day-cell.today .day-number { background: #c82032 !important; color: white !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .day-number { width: auto; height: auto; font-size: 9pt; }
+      .day-plan-title { background: rgba(255,255,255,.75) !important; font-size: 6.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body[data-export-mode="range"] #monthView,
+      body[data-export-mode="range"] #yearView,
+      body[data-export-mode="range"] #dateView,
+      body[data-export-mode="range"] .about-panel,
+      body[data-export-mode="range"] .intro,
+      body[data-export-mode="range"] .topbar { display: none !important; }
+      body[data-export-mode="range"] #printRange { display: block !important; }
+      body[data-export-mode="range"] main { padding-top: 0; }
+      body[data-export-mode="range"] .print-month-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      body[data-export-mode="range"] .print-month { padding: 5px; }
+      body[data-view="month"] .print-only { display: block; margin-top: 13px; }
+      body[data-view="year"] #monthView, body[data-view="date"] #monthView { display: none !important; }
+      body[data-view="year"] #yearView { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      body[data-view="date"] #dateView { display: grid !important; grid-template-columns: 1fr 2fr; gap: 10px; }
+      body[data-view="year"] .year-month { padding: 6px; break-inside: avoid; }
+      body[data-view="year"] .year-month-header { margin-bottom: 3px; }
+      body[data-view="year"] .year-month-header h2 { font-size: 11pt; }
+      body[data-view="year"] .mini-day, body[data-view="year"] .mini-weekday { min-height: 15px; font-size: 7pt; }
+      body[data-view="year"] .year-events { gap: 2px; margin-top: 4px; padding-top: 4px; }
+      body[data-view="year"]       .year-event { font-size: 7pt; }
+      .year-event-actions { display: none !important; }
+      body[data-view="year"] .year-empty { font-size: 7pt; }
+      .about-panel { margin-top: 12px; padding: 10px 0; border-top: 1px solid #e8dddd; }
+      .about-panel h2 { margin-bottom: 3px; font-size: 12pt; }
+      .about-panel > p { font-size: 8pt; }
+      .about-panel > p + p { margin-top: 4px !important; }
+      .print-only h2 { margin: 0 0 6px; font-size: 13pt; }
+      .print-plan-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 16px; }
+      .print-plan { padding: 5px 7px; border-left: 2px solid #e84d56; background: #fff9f7 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .print-plan strong { display: block; font-size: 9pt; }
+      .print-plan span { color: #806f70; font-size: 8pt; }
+      .print-empty { color: #806f70; font-size: 9pt; }
+      .plan-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-avatar" aria-label="Fundas Promotions profile picture">
+        <span id="brandInitials" aria-hidden="true">FP</span>
+        <img id="profileImage" alt="" hidden>
+      </div>
+      <div>
+        <div class="brand-name">FUNDAS PROMO CALENDAR</div>
+        <div class="brand-subtitle">Fundas Promotions events &amp; activations</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="lock-status"><span class="status-dot"></span><span id="lockStatus">View-only mode</span></span>
+      <button class="button button-secondary button-small" id="lockButton" type="button">Admin access</button>
+      <button class="button button-secondary button-small" id="exportButton" type="button" title="Print or save the selected month as a PDF">Export PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Annual activation planner</p>
+        <h1>FUNDAS PROMO CALENDAR <span id="headingYear">2027</span></h1>
+        <p class="intro-copy">See all Fundas Promotions events and activations by year, month, or date.</p>
+      </div>
+      <button class="button" id="addPlanButton" type="button"><span aria-hidden="true">＋</span> Add a plan</button>
+    </section>
+
+    <nav class="view-switcher" role="tablist" aria-label="Calendar view">
+      <button class="view-button" id="yearViewButton" type="button" role="tab" aria-selected="false">Year</button>
+      <button class="view-button" id="monthViewButton" type="button" role="tab" aria-selected="true">Month</button>
+      <button class="view-button" id="dateViewButton" type="button" role="tab" aria-selected="false">Date</button>
+    </nav>
+
+    <div class="workspace" id="monthView">
+      <section class="panel calendar-panel" aria-label="Promotions calendar">
+        <div class="calendar-toolbar">
+          <div class="month-control">
+            <div class="arrow-group">
+              <button class="icon-button" id="previousMonth" type="button" aria-label="Previous month">‹</button>
+              <button class="icon-button" id="nextMonth" type="button" aria-label="Next month">›</button>
+            </div>
+            <div class="month-heading">
+              <h2 id="monthTitle">January 2027</h2>
+              <p id="monthSubtitle">Select a date to view its plans</p>
+            </div>
+          </div>
+          <div class="filters">
+            <label class="sr-only" for="monthSelect">Month</label>
+            <select class="select" id="monthSelect" aria-label="Choose month"></select>
+            <label class="sr-only" for="yearSelect">Year</label>
+            <select class="select" id="yearSelect" aria-label="Choose year"></select>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="days-grid" id="daysGrid" role="grid" aria-label="Calendar days"></div>
+        <section class="month-allocated" id="monthAllocated" aria-label="Allocated monthly programs">
+          <h3 id="monthAllocatedTitle">Allocated programs</h3>
+          <div class="month-allocated-list" id="monthAllocatedList"></div>
+        </section>
+        <div class="calendar-legend"><span class="event-marker" aria-hidden="true"></span> Day has a saved plan</div>
+        <div class="status-legend" aria-label="Event status colors">
+          <span><i class="status-dot-swatch" style="background:#39834b"></i>Confirmed</span>
+          <span><i class="status-dot-swatch" style="background:#8d9297"></i>Not confirmed</span>
+          <span><i class="status-dot-swatch" style="background:#e98226"></i>Done</span>
+          <span><i class="status-dot-swatch" style="background:#792d40"></i>Pending</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel side-panel" aria-labelledby="selectedTitle">
+          <div class="side-title-row">
+            <h2 id="selectedTitle">Selected day</h2>
+            <span class="count-badge" id="selectedCount">0</span>
+          </div>
+          <p class="selected-date-label" id="selectedDateLabel"></p>
+          <div class="plan-list" id="selectedPlans"></div>
+          <button class="button button-secondary button-small" id="addSelectedPlanButton" type="button" style="width:100%;margin-top:12px">＋ Add to this day</button>
+        </section>
+
+        <section class="panel side-panel" aria-labelledby="upcomingTitle">
+          <div class="side-title-row">
+            <h2 id="upcomingTitle">Coming up</h2>
+            <span class="count-badge" id="upcomingCount">0</span>
+          </div>
+          <div id="upcomingPlans"></div>
+        </section>
+
+        <div class="storage-note">
+          <span aria-hidden="true">ⓘ</span>
+          <span><strong>Shared calendar, protected editing.</strong> Plans are read from the shared calendar service. Only the configured admin account can save changes; this browser never stores an admin password.</span>
+        </div>
+      </aside>
+    </div>
+    <section class="year-view" id="yearView" aria-label="Year at a glance" hidden>
+      <div class="year-toolbar" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><h2 id="yearViewTitle" style="margin:0">2027 at a glance</h2><p style="margin:3px 0 0;color:var(--muted);font-size:13px">Every month and all scheduled events.</p><div class="semester-legend"><span><i class="status-dot-swatch" style="background:#c82032"></i>SEM1</span><span><i class="status-dot-swatch" style="background:#d3a80a"></i>SEM2</span><span><i class="status-dot-swatch" style="background:#3173c8"></i>CLUB</span><span>Company colors are customizable</span></div></div>
+        <label class="sr-only" for="yearSelectYear">Choose year</label>
+        <select class="select" id="yearSelectYear" aria-label="Choose year for year view"></select>
+      </div>
+      <div id="yearMonths" style="display:contents"></div>
+    </section>
+    <section class="date-view" id="dateView" aria-label="Selected date" hidden>
+      <div class="panel date-view-panel">
+        <div class="date-navigation">
+          <button class="icon-button" id="previousDate" type="button" aria-label="Previous date">‹</button>
+          <h2>Choose a date</h2>
+          <button class="icon-button" id="nextDate" type="button" aria-label="Next date">›</button>
+        </div>
+        <label class="sr-only" for="datePicker">Choose date</label>
+        <input class="date-picker" id="datePicker" type="date">
+        <p class="intro-copy" style="margin:0">View every plan scheduled for this date. Choose another date to see its events.</p>
+      </div>
+      <section class="panel date-view-panel" aria-labelledby="dateViewTitle">
+        <div class="side-title-row">
+          <h2 id="dateViewTitle">Plans for this date</h2>
+          <span class="count-badge" id="datePlanCount">0</span>
+        </div>
+        <p class="selected-date-label" id="dateViewLabel"></p>
+        <div class="plan-list" id="datePlans"></div>
+        <button class="button button-secondary button-small" id="addDatePlanButton" type="button" style="margin-top:12px">＋ Add to this date</button>
+      </section>
+    </section>
+    <section class="panel about-panel" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">About Fundas Promo</h2>
+      <p id="aboutDescription">A View about the events and activations that are happening around FUNDAS PROMOTIONS</p>
+      <p id="aboutDetails" style="margin-top:10px">A clear overview of Fundas Promotions events, activations, and campaigns throughout the year.</p>
+      <div class="admin-tools" id="adminTools" hidden>
+        <div>
+          <span class="admin-label">Admin tools</span>
+          <h3>Profile picture</h3>
+          <p>Images are automatically cropped and resized to fit the profile.</p>
+          <div class="profile-preview"><span id="profilePreviewInitials" aria-hidden="true">FP</span><img id="profilePreviewImage" alt="" hidden></div>
+          <div class="profile-controls">
+            <label class="sr-only" for="profileUpload">Choose profile picture</label>
+            <input id="profileUpload" type="file" accept="image/*">
+            <button class="button button-secondary button-small" id="removeProfileButton" type="button">Remove picture</button>
+          </div>
+        </div>
+        <div class="about-editor">
+          <div><h3>Edit About details</h3><p>Share extra information about Fundas Promotions and its activations.</p></div>
+          <label class="sr-only" for="aboutEditor">About details</label>
+          <textarea id="aboutEditor" maxlength="1200"></textarea>
+          <button class="button button-small" id="saveAboutButton" type="button" style="justify-self:start">Save About details</button>
+        </div>
+        <div class="about-editor" style="grid-column:1/-1">
+          <div><h3>Import allocated program table</h3><p>Import CSV/TSV, Excel, Word, PDF, or image files. Scanned pages are read with in-browser OCR; imported documents are not uploaded.</p></div>
+          <label class="sr-only" for="programImport">Choose program table file</label>
+          <input id="programImport" type="file" accept=".csv,.tsv,.txt,.xls,.xlsx,.pdf,.docx,.png,.jpg,.jpeg,.webp,.tif,.tiff,text/csv,text/tab-separated-values,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <button class="button button-secondary button-small" id="downloadImportTemplate" type="button" style="justify-self:start">Download CSV template</button>
+        </div>
+        <div class="about-editor" style="grid-column:1/-1">
+          <div><h3>Gmail reminders</h3><p>Add as many recipients as needed, separated by commas or new lines. Reminder buttons open a pre-filled Gmail draft for you to review and send.</p></div>
+          <label class="field" for="reminderEmails"><span>Reminder recipients</span><textarea id="reminderEmails" placeholder="name@example.com&#10;another@example.com"></textarea></label>
+          <button class="button button-secondary button-small" id="saveReminderEmail" type="button" style="justify-self:start">Save reminder recipients</button>
+        </div>
+      </div>
+    </section>
+    <dialog id="exportDialog">
+      <form id="exportForm">
+        <div class="dialog-header">
+          <div><h2>Export calendar PDF</h2><p>Choose the first and last year to include. Your browser will open the print dialog; select Save as PDF.</p></div>
+          <button class="dialog-close" type="button" data-close="exportDialog" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-body">
+          <div class="form-row">
+            <div class="field"><label for="exportStartYear">First year</label><input id="exportStartYear" type="number" min="1900" max="9999" step="1" required></div>
+            <div class="field"><label for="exportEndYear">Last year</label><input id="exportEndYear" type="number" min="1900" max="9999" step="1" required></div>
+          </div>
+          <p class="dialog-error" id="exportError" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="button button-secondary" type="button" data-close="exportDialog">Cancel</button>
+            <button class="button" type="submit">Continue to PDF</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="print-range-only" id="printRange" aria-label="Calendar year range" hidden></section>
+    <section class="print-only" id="printPlans" aria-label="Plans in this month"></section>
+  </main>
+
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="planDialog">
+    <form id="planForm">
+      <div class="dialog-header">
+        <div><h2 id="planDialogTitle">Add a promotion plan</h2><p id="planDialogDate"></p></div>
+        <button class="dialog-close" type="button" data-close="planDialog" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="planDate">Date</label>
+          <select id="planDatePrecision" name="datePrecision">
+            <option value="day">Specific date</option>
+            <option value="month">Month allocated (day not specified)</option>
+          </select>
+          <input id="planDate" name="date" type="date" required>
+          <input id="planMonth" name="month" type="month" hidden>
+        </div>
+        <div class="field">
+          <label for="planTitle">Plan name</label>
+          <input id="planTitle" name="title" maxlength="100" required placeholder="e.g. Summer product activation">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="planCategory">Type</label>
+            <select id="planCategory" name="category">
+              <option>Club Activation</option><option>Activation</option><option>Promotion</option><option>Campaign</option><option>Meeting</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="planTime">Time <span class="field-hint">(optional)</span></label>
+            <input id="planTime" name="time" type="time">
+          </div>
+        </div>
+        <div class="field">
+          <label for="planLocation">Location <span class="field-hint">(optional)</span></label>
+          <input id="planLocation" name="location" maxlength="100" placeholder="Venue or area">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="planSemester">Semester</label>
+            <select id="planSemester" name="semester">
+              <option value="">Not semester-specific</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="planStatus">Progress status</label>
+            <select id="planStatus" name="status">
+              <option value="not-confirmed">Not confirmed</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="done">Done</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="planCompany">Company / partner <span class="field-hint">(optional)</span></label>
+            <input id="planCompany" name="company" maxlength="80" placeholder="Company or partner name">
+          </div>
+          <div class="field">
+            <label for="planCompanyColor">Company color <span class="field-hint">(optional)</span></label>
+            <input id="planCompanyColor" name="companyColor" type="color" value="#3478c8">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;color:#6a4e52;font-size:12px;font-weight:700">
+          <input id="planAllocated" name="allocated" type="checkbox">
+          Allocated program <span class="allocated-star">*</span>
+        </label>
+        <div class="field">
+          <label for="planNotes">Event details <span class="field-hint">(optional)</span></label>
+          <textarea id="planNotes" name="notes" maxlength="1200" placeholder="Describe the activation, audience, objectives, or anything else people should know"></textarea>
+        </div>
+        <button class="button button-secondary button-small" id="emailReminderButton" type="button" hidden>Open Gmail reminder draft</button>
+        <p class="dialog-error" id="planError" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-close="planDialog">Cancel</button>
+          <button class="button" type="submit" id="savePlanButton">Save plan</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="accessDialog">
+    <form id="accessForm">
+      <div class="dialog-header">
+        <div><h2 id="accessTitle">Admin access</h2><p id="accessDescription">Sign in to the shared calendar account to manage plans.</p></div>
+        <button class="dialog-close" type="button" data-close="accessDialog" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="accessEmail">Admin email</label>
+          <input id="accessEmail" type="email" readonly>
+        </div>
+        <div class="field">
+          <label for="accessPin" id="pinLabel">Admin password</label>
+          <input id="accessPin" type="password" minlength="1" maxlength="128" required autocomplete="current-password">
+          <span class="field-hint" id="pinHint">The password is verified by Supabase and is never saved in this browser.</span>
+        </div>
+        <p class="dialog-error" id="accessError" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-close="accessDialog">Cancel</button>
+          <button class="button" type="submit" id="accessSubmit">Sign in</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+      var STORAGE_KEY = "fundas-promotions-calendar-v1";
+      var SUPABASE_URL = "https://yklxxsvezmwhwfszddyl.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_-xIRGiisYJ-O_D3trPIJDA_9REXSLhR";
+      var ADMIN_EMAIL = "maxillianonlineshoeshop@gmail.com";
+      var CALENDAR_API = SUPABASE_URL + "/rest/v1/fundas_calendar";
+      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var today = new Date();
+      var current = { year: 2027, month: 0 };
+      var selectedDate = dateKey(2027, 0, 1);
+      var viewMode = "year";
+      var state = {
+        plans: [],
+        unlocked: false,
+        profileImage: "",
+        aboutDetails: "A clear overview of Fundas Promotions events, activations, and campaigns throughout the year.",
+        reminderEmails: [],
+        seedVersion: 0
+      };
+      var editingPlanId = null;
+      var accessToken = "";
+      var refreshToken = "";
+      var remoteUpdatedAt = "";
+      var remoteReady = false;
+      var initialRemoteState = false;
+      var noticeTimer;
+
+      var el = function (id) { return document.getElementById(id); };
+      var planDialog = el("planDialog");
+      var accessDialog = el("accessDialog");
+      var exportDialog = el("exportDialog");
+
+      function dateKey(year, month, day) {
+        return year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+      }
+
+      function parseDate(key) {
+        var parts = key.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatDate(key, options) {
+        return parseDate(key).toLocaleDateString(undefined, options || { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      }
+
+      function formatPlanDate(plan) {
+        var date = parseDate(plan.date);
+        if (plan.precision === "month") return months[date.getMonth()] + " " + date.getFullYear() + " (date not specified)";
+        return formatDate(plan.date);
+      }
+
+      function seedClubSchedule() {
+        var records = [];
+        var yearOneSemesters = [
+          [
+            ["MUBS (BOT)", 0, 29, "FUNDAS"],
+            ["MUBS (EOT)", 4, 26, "FUNDAS"],
+            ["KYU (EOT)", 4, 0, "BAVANA HOSTEL"],
+            ["UCU (BOT)", 4, 0, "TO BE CONFIRMED"],
+            ["MUK (EOT)", 4, 0, "GARDEN COURTS HOSTEL"]
+          ],
+          [
+            ["MUBS (BOT)", 7, 0, "FUNDAS"],
+            ["KYU (BOT)", 7, 0, "BAVANA HOSTEL"],
+            ["NKOZI (BOT)", 7, 0, "TO BE CONFIRMED"],
+            ["IUIU / KIU / KU / CAVENDISH (BOT)", 7, 0, "TO BE CONFIRMED"],
+            ["MUK (BOT)", 7, 0, "GARDEN COURTS HOSTEL"]
+          ]
+        ];
+        var yearTwoSemesters = [
+          [
+            ["MUBS (EOT)", 4, 0, "FUNDAS"],
+            ["MUST (EOT)", 4, 0, "TO BE CONFIRMED"],
+            ["KYU (EOT)", 4, 0, "BAVANA HOSTEL"],
+            ["UCU (EOT)", 4, 0, "TO BE CONFIRMED"],
+            ["MUK (EOT)", 4, 0, "GARDEN COURTS HOSTEL"]
+          ],
+          yearOneSemesters[1]
+        ];
+        var yearThreeSemesters = [
+          [
+            ["MUBS (EOT)", 4, 0, "FUNDAS"],
+            ["GULU (EOT)", 4, 0, "TO BE CONFIRMED"],
+            ["KYU (EOT)", 4, 0, "BAVANA HOSTEL"],
+            ["UCU (EOT)", 4, 0, "TO BE CONFIRMED"],
+            ["MUK (EOT)", 4, 0, "GARDEN COURTS HOSTEL"]
+          ],
+          yearOneSemesters[1]
+        ];
+        [yearOneSemesters, yearTwoSemesters, yearThreeSemesters].forEach(function (yearSchedule, yearIndex) {
+          yearSchedule.forEach(function (semesterEvents, semesterIndex) {
+            semesterEvents.forEach(function (event, eventIndex) {
+              var year = 2027 + yearIndex;
+              var semesterNumber = semesterIndex === 0 ? "2" : "1";
+              var isSpecificDate = event[2] > 0;
+              records.push({
+                id: "club-" + year + "-sem" + (semesterIndex + 1) + "-" + eventIndex,
+                date: dateKey(year, event[1], isSpecificDate ? event[2] : 1),
+                precision: isSpecificDate ? "day" : "month",
+                title: event[0],
+                category: "Club Activation",
+                time: "",
+                location: event[3],
+                notes: "Allocated Fundas Club semester activation.",
+                semester: semesterNumber,
+                status: /to be confirmed/i.test(event[3]) ? "not-confirmed" : "pending",
+                company: "Fundas Club",
+                companyColor: "#3478c8",
+                isClub: true,
+                allocated: true,
+                source: "seed"
+              });
+            });
+          });
+        });
+        return records;
+      }
+
+      function eventHasPassed(plan, todayKey) {
+        if (plan.precision === "month") {
+          var parts = plan.date.split("-").map(Number);
+          var finalDay = new Date(parts[0], parts[1], 0).getDate();
+          return dateKey(parts[0], parts[1] - 1, finalDay) < todayKey;
+        }
+        return plan.date <= todayKey;
+      }
+
+      function updateElapsedConfirmedPlans() {
+        if (!state.unlocked) return false;
+        var currentDate = new Date();
+        var todayKey = dateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+        var changed = false;
+        state.plans.forEach(function (plan) {
+          if (plan.status === "confirmed" && eventHasPassed(plan, todayKey)) {
+            plan.status = "done";
+            changed = true;
+          }
+        });
+        return changed;
+      }
+
+      function normalizeRecipients(value) {
+        var source = Array.isArray(value) ? value : (typeof value === "string" ? value.split(/[,\n;]/) : []);
+        var seen = new Set();
+        return source.map(function (email) { return String(email).trim(); })
+          .filter(function (email) {
+            var normalized = email.toLowerCase();
+            if (!email || seen.has(normalized)) return false;
+            seen.add(normalized);
+            return true;
+          });
+      }
+
+      function applySavedPayload(payload) {
+        state.plans = Array.isArray(payload.plans) ? payload.plans.filter(function (plan) {
+          return plan && typeof plan.id === "string" && typeof plan.date === "string" && typeof plan.title === "string";
+        }) : [];
+        state.profileImage = typeof payload.profileImage === "string" ? payload.profileImage : "";
+        state.aboutDetails = typeof payload.aboutDetails === "string" ? payload.aboutDetails : state.aboutDetails;
+        state.reminderEmails = normalizeRecipients(payload.reminderEmails || payload.reminderEmail);
+        state.seedVersion = Number(payload.seedVersion) || 0;
+      }
+
+      async function loadState() {
+        try {
+          var response = await fetch(CALENDAR_API + "?id=eq.1&select=payload,updated_at", {
+            headers: requestHeaders()
+          });
+          if (response.status === 404) {
+            throw new Error("The shared calendar is not set up yet. Apply supabase-setup.sql in the Supabase SQL Editor.");
+          }
+          if (!response.ok) throw new Error("Calendar load failed (" + response.status + ").");
+          var rows = await response.json();
+          if (!Array.isArray(rows) || !rows.length || !rows[0].updated_at) {
+            throw new Error("The shared calendar is not set up yet. Apply supabase-setup.sql in the Supabase SQL Editor.");
+          }
+          var row = rows[0];
+          var payload = row.payload || {};
+          remoteUpdatedAt = row.updated_at;
+          initialRemoteState = !payload.schemaVersion;
+          remoteReady = true;
+          if (payload.schemaVersion) {
+            applySavedPayload(payload);
+          } else {
+            var saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              var legacy = JSON.parse(saved);
+              if (legacy && Array.isArray(legacy.plans)) {
+                applySavedPayload(legacy);
+              }
+            }
+            if (!state.plans.length) state.plans = seedClubSchedule();
+            state.seedVersion = 2;
+          }
+        } catch (error) {
+          remoteReady = false;
+          state.plans = seedClubSchedule();
+          showNotice(error.message || "Could not load the shared calendar.");
+        }
+        var knownIds = new Set();
+        state.plans = state.plans.filter(function (plan) {
+          if (knownIds.has(plan.id)) return false;
+          knownIds.add(plan.id);
+          return true;
+        });
+        if (state.seedVersion < 2 && !initialRemoteState) {
+          seedClubSchedule().forEach(function (plan) {
+            var existing = state.plans.find(function (storedPlan) {
+              return storedPlan.id === plan.id && storedPlan.source === "seed";
+            });
+            if (existing) {
+              existing.semester = plan.semester;
+            } else if (!knownIds.has(plan.id)) {
+              knownIds.add(plan.id);
+              state.plans.push(plan);
+            }
+          });
+          state.seedVersion = 2;
+        }
+        state.unlocked = false;
+        updateElapsedConfirmedPlans();
+      }
+
+      function requestHeaders(token) {
+        var headers = {
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        };
+        if (token) headers.Authorization = "Bearer " + token;
+        return headers;
+      }
+
+      async function refreshAdminToken() {
+        if (!refreshToken) return false;
+        var response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: requestHeaders(),
+          body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        if (!response.ok) return false;
+        var session = await response.json();
+        accessToken = session.access_token || "";
+        refreshToken = session.refresh_token || refreshToken;
+        return !!accessToken;
+      }
+
+      async function saveState() {
+        if (!state.unlocked || !accessToken || !remoteReady || !remoteUpdatedAt) {
+          showNotice("Sign in to the configured admin account and ensure the shared calendar is online.");
+          return false;
+        }
+        var wasInitialRemoteState = initialRemoteState;
+        var payload = {
+          schemaVersion: 1,
+          plans: state.plans,
+          profileImage: state.profileImage,
+          aboutDetails: state.aboutDetails,
+          reminderEmails: state.reminderEmails,
+          seedVersion: state.seedVersion
+        };
+        var request = function () {
+          return fetch(SUPABASE_URL + "/rest/v1/rpc/save_fundas_calendar", {
+            method: "POST",
+            headers: requestHeaders(accessToken),
+            body: JSON.stringify({ p_payload: payload, p_expected_updated_at: remoteUpdatedAt })
+          });
+        };
+        try {
+          var response = await request();
+          if (response.status === 401 && await refreshAdminToken()) response = await request();
+          if (!response.ok) {
+            var errorBody = await response.json().catch(function () { return {}; });
+            if (response.status === 401) {
+              accessToken = "";
+              refreshToken = "";
+              state.unlocked = false;
+              render();
+              throw new Error("Your admin session expired. Sign in again before saving.");
+            }
+            if (response.status === 409 || response.status === 400 && /changed since it was loaded/i.test(errorBody.message || "")) {
+              throw new Error("Another admin changed the calendar. Reload the page before trying again.");
+            }
+            throw new Error(errorBody.message || errorBody.msg || "Could not save changes (" + response.status + ").");
+          }
+          var result = await response.json();
+          remoteUpdatedAt = result.updated_at;
+          initialRemoteState = false;
+          if (wasInitialRemoteState) {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (error) {
+              showNotice("Calendar saved, but old device-only data could not be removed.");
+            }
+          }
+          return true;
+        } catch (error) {
+          showNotice(error.message || "Could not save changes to the shared calendar.");
+          return false;
+        }
+      }
+
+      async function requestInitialUpload() {
+        if (!initialRemoteState) return true;
+        return saveState();
+      }
+
+      function resetAdminSession() {
+        accessToken = "";
+        refreshToken = "";
+        state.unlocked = false;
+      }
+
+      function showNotice(message) {
+        var notice = el("notice");
+        notice.textContent = message;
+        notice.hidden = false;
+        window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(function () { notice.hidden = true; }, 5000);
+      }
+
+      function plansForDate(key) {
+        return state.plans.filter(function (plan) { return plan.date === key && plan.precision !== "month"; }).sort(function (a, b) {
+          return (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title);
+        });
+      }
+
+      function plansForMonth(year, month) {
+        return sortedPlans().filter(function (plan) {
+          var planDate = parseDate(plan.date);
+          return planDate.getFullYear() === year && planDate.getMonth() === month;
+        });
+      }
+
+      function sortedPlans() {
+        return state.plans.slice().sort(function (a, b) {
+          return a.date.localeCompare(b.date) || (a.time || "99:99").localeCompare(b.time || "99:99");
+        });
+      }
+
+      function updateHeader() {
+        el("lockStatus").textContent = state.unlocked ? "Admin mode" : "View-only mode";
+        el("lockButton").textContent = state.unlocked ? "Exit admin" : "Admin access";
+        el("addPlanButton").disabled = !state.unlocked;
+        el("addSelectedPlanButton").disabled = !state.unlocked;
+        el("addDatePlanButton").disabled = !state.unlocked;
+        el("adminTools").hidden = !state.unlocked;
+        el("aboutEditor").value = state.aboutDetails;
+        el("reminderEmails").value = state.reminderEmails.join("\n");
+        el("accessEmail").value = ADMIN_EMAIL;
+        el("addPlanButton").style.opacity = state.unlocked ? "1" : ".55";
+        el("addSelectedPlanButton").style.opacity = state.unlocked ? "1" : ".55";
+        el("addDatePlanButton").style.opacity = state.unlocked ? "1" : ".55";
+        el("brandInitials").hidden = !!state.profileImage;
+        el("profileImage").hidden = !state.profileImage;
+        if (state.profileImage) el("profileImage").src = state.profileImage;
+        el("profilePreviewInitials").hidden = !!state.profileImage;
+        el("profilePreviewImage").hidden = !state.profileImage;
+        if (state.profileImage) el("profilePreviewImage").src = state.profileImage;
+      }
+
+      function render() {
+        today = new Date();
+        updateElapsedConfirmedPlans();
+        el("headingYear").textContent = current.year;
+        el("monthTitle").textContent = months[current.month] + " " + current.year;
+        el("monthSubtitle").textContent = "Select a date to view its plans";
+        el("monthSelect").value = String(current.month);
+        el("yearSelect").value = String(current.year);
+        el("yearSelectYear").value = String(current.year);
+        el("yearViewTitle").textContent = current.year + " at a glance";
+        el("datePicker").value = selectedDate;
+        document.body.dataset.view = viewMode;
+        el("monthView").hidden = viewMode !== "month";
+        el("yearView").hidden = viewMode !== "year";
+        el("dateView").hidden = viewMode !== "date";
+        el("yearViewButton").setAttribute("aria-selected", String(viewMode === "year"));
+        el("monthViewButton").setAttribute("aria-selected", String(viewMode === "month"));
+        el("dateViewButton").setAttribute("aria-selected", String(viewMode === "date"));
+        renderCalendar();
+        renderMonthAllocated();
+        renderSelectedPlans();
+        renderUpcoming();
+        renderYearView();
+        renderDateView();
+        renderPrintPlans();
+        el("aboutDetails").textContent = state.aboutDetails;
+        updateHeader();
+      }
+
+      function selectMonth(month) {
+        current.month = month;
+        selectedDate = dateKey(current.year, month, 1);
+        viewMode = "month";
+        render();
+      }
+
+      function selectDate(key) {
+        var date = parseDate(key);
+        selectedDate = key;
+        current.year = date.getFullYear();
+        current.month = date.getMonth();
+        viewMode = "date";
+        render();
+      }
+
+      function renderYearView() {
+        var container = el("yearMonths");
+        container.textContent = "";
+        var weekdays = ["S", "M", "T", "W", "T", "F", "S"];
+        for (var month = 0; month < 12; month += 1) {
+          var card = document.createElement("article");
+          card.className = "panel year-month";
+          var header = document.createElement("div");
+          header.className = "year-month-header";
+          var heading = document.createElement("h2");
+          heading.textContent = months[month];
+          var monthButton = document.createElement("button");
+          monthButton.type = "button";
+          monthButton.textContent = "View month";
+          monthButton.addEventListener("click", (function (monthIndex) {
+            return function () { selectMonth(monthIndex); };
+          })(month));
+          var monthActions = document.createElement("div");
+          monthActions.className = "year-month-actions";
+          monthActions.appendChild(monthButton);
+          if (state.unlocked) {
+            var addButton = document.createElement("button");
+            addButton.type = "button";
+            addButton.textContent = "+ Add event";
+            addButton.addEventListener("click", (function (monthIndex) {
+              return function () {
+                selectedDate = dateKey(current.year, monthIndex, 1);
+                openPlanDialog(null);
+              };
+            })(month));
+            monthActions.appendChild(addButton);
+          }
+          header.append(heading, monthActions);
+          card.appendChild(header);
+
+          var grid = document.createElement("div");
+          grid.className = "mini-month-grid";
+          weekdays.forEach(function (weekday) {
+            var label = document.createElement("span");
+            label.className = "mini-weekday";
+            label.textContent = weekday;
+            grid.appendChild(label);
+          });
+          var offset = new Date(current.year, month, 1).getDay();
+          var count = new Date(current.year, month + 1, 0).getDate();
+          for (var blank = 0; blank < offset; blank += 1) {
+            grid.appendChild(document.createElement("span"));
+          }
+          for (var day = 1; day <= count; day += 1) {
+            var key = dateKey(current.year, month, day);
+            var dayPlans = plansForDate(key);
+            var dayButton = document.createElement("button");
+            dayButton.type = "button";
+            dayButton.className = "mini-day" + (dayPlans.length ? " has-plans status-" + (dayPlans[0].status || "pending") : "");
+            dayButton.textContent = String(day);
+            dayButton.setAttribute("aria-label", formatDate(key) + (dayPlans.length ? ", " + dayPlans.length + " plans" : ""));
+            dayButton.addEventListener("click", (function (dateKeyValue) {
+              return function () { selectDate(dateKeyValue); };
+            })(key));
+            grid.appendChild(dayButton);
+          }
+          card.appendChild(grid);
+
+          var monthEvents = plansForMonth(current.year, month);
+          var events = document.createElement("div");
+          events.className = "year-events";
+          if (!monthEvents.length) {
+            var empty = document.createElement("span");
+            empty.className = "year-empty";
+            empty.textContent = "No events scheduled";
+            events.appendChild(empty);
+          } else {
+            monthEvents.forEach(function (plan) {
+              var eventRow = document.createElement("div");
+              eventRow.className = "year-event status-" + (plan.status || "pending")
+                + (plan.allocated ? " allocated" : "");
+              var dateLabel = document.createElement("button");
+              dateLabel.type = "button";
+              dateLabel.className = "year-event-date";
+              dateLabel.textContent = plan.precision === "month"
+                ? String(parseDate(plan.date).getDate()).padStart(2, "0") + "*"
+                : String(parseDate(plan.date).getDate()).padStart(2, "0");
+              dateLabel.setAttribute("aria-label", "View " + formatPlanDate(plan));
+              dateLabel.addEventListener("click", (function (dateKeyValue) {
+                return function () {
+                  var monthDate = parseDate(dateKeyValue);
+                  if (plan.precision === "month") {
+                    current.year = monthDate.getFullYear();
+                    selectMonth(monthDate.getMonth());
+                    return;
+                  }
+                  selectedDate = dateKeyValue;
+                  current.year = monthDate.getFullYear();
+                  current.month = monthDate.getMonth();
+                  viewMode = "date";
+                  render();
+                };
+              })(plan.date));
+              var details = document.createElement("div");
+              details.className = "year-event-details";
+              var title = document.createElement("span");
+              title.className = "year-event-title";
+              title.textContent = (plan.allocated ? "* " : "") + plan.title;
+              details.appendChild(title);
+              var dateDescription = plan.precision === "month" ? "Date not specified" : plan.time;
+              var metaText = [plan.category, dateDescription, plan.location].filter(Boolean).join(" · ");
+              if (metaText) {
+                var meta = document.createElement("span");
+                meta.className = "year-event-meta";
+                meta.textContent = metaText;
+                details.appendChild(meta);
+              }
+              details.appendChild(makePlanTags(plan));
+              if (plan.notes) {
+                var notes = document.createElement("span");
+                notes.className = "year-event-notes";
+                notes.textContent = plan.notes;
+                details.appendChild(notes);
+              }
+              eventRow.append(dateLabel, details);
+              if (state.unlocked) {
+                var actions = document.createElement("div");
+                actions.className = "year-event-actions";
+                var editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "text-button";
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", (function (eventPlan) {
+                  return function () { openPlanDialog(eventPlan); };
+                })(plan));
+                var deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "text-button";
+                deleteButton.textContent = "Delete";
+                deleteButton.addEventListener("click", (function (planId) {
+                  return function () { deletePlan(planId); };
+                })(plan.id));
+                actions.append(editButton, deleteButton);
+                eventRow.appendChild(actions);
+              }
+              events.appendChild(eventRow);
+            });
+          }
+          card.appendChild(events);
+          container.appendChild(card);
+        }
+      }
+
+      function renderDateView() {
+        el("dateViewTitle").textContent = formatDate(selectedDate);
+        el("dateViewLabel").textContent = formatDate(selectedDate);
+        var plans = plansForDate(selectedDate);
+        el("datePlanCount").textContent = String(plans.length);
+        var container = el("datePlans");
+        container.textContent = "";
+        if (!plans.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          var strong = document.createElement("strong");
+          strong.textContent = "Nothing planned for this date";
+          empty.append(strong, document.createTextNode(state.unlocked ? "Add an event or activation to this date." : "Use Admin access to add or edit plans."));
+          container.appendChild(empty);
+          return;
+        }
+        plans.forEach(function (plan) { container.appendChild(makePlanCard(plan)); });
+      }
+
+      function renderCalendar() {
+        var grid = el("daysGrid");
+        grid.textContent = "";
+        var firstDay = new Date(current.year, current.month, 1).getDay();
+        var daysInMonth = new Date(current.year, current.month + 1, 0).getDate();
+        var totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+        for (var index = 0; index < totalCells; index += 1) {
+          var date = new Date(current.year, current.month, 1 - firstDay + index);
+          var key = dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+          var dayPlans = plansForDate(key);
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "day-cell";
+          if (dayPlans.length) button.classList.add("status-" + (dayPlans[0].status || "pending"));
+          button.setAttribute("role", "gridcell");
+          button.setAttribute("aria-label", formatDate(key) + (dayPlans.length ? ", " + dayPlans.length + " plans" : ""));
+          if (date.getMonth() !== current.month) button.classList.add("outside");
+          if (key === selectedDate) button.classList.add("selected");
+          if (date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth() && date.getDate() === today.getDate()) button.classList.add("today");
+
+          var number = document.createElement("span");
+          number.className = "day-number";
+          number.textContent = date.getDate();
+          button.appendChild(number);
+          if (dayPlans.length) {
+            var titles = document.createElement("span");
+            titles.className = "day-plan-list";
+            titles.setAttribute("aria-hidden", "true");
+            dayPlans.slice(0, 3).forEach(function (plan) {
+              var title = document.createElement("span");
+              title.className = "day-plan-title";
+              title.textContent = [plan.title, plan.time, plan.location].filter(Boolean).join(" · ");
+              title.title = [plan.title, plan.category, plan.time, plan.location, plan.notes].filter(Boolean).join(" · ");
+              titles.appendChild(title);
+            });
+            if (dayPlans.length > 3) {
+              var extra = document.createElement("span");
+              extra.className = "day-plan-more";
+              extra.textContent = "+" + (dayPlans.length - 3) + " more";
+              titles.appendChild(extra);
+            }
+            button.appendChild(titles);
+          }
+          button.addEventListener("click", (function (dateValue, dateMonth, dateYear) {
+            return function () {
+              selectedDate = dateKey(dateYear, dateMonth, dateValue);
+              current.year = dateYear;
+              current.month = dateMonth;
+              render();
+            };
+          })(date.getDate(), date.getMonth(), date.getFullYear()));
+          grid.appendChild(button);
+        }
+      }
+
+      function makePlanCard(plan) {
+        var card = document.createElement("article");
+        card.className = "plan-card status-" + (plan.status || "pending");
+        var top = document.createElement("div");
+        top.className = "plan-card-top";
+        var details = document.createElement("div");
+        var title = document.createElement("h3");
+        title.className = "plan-title";
+        title.textContent = plan.title;
+        var meta = document.createElement("p");
+        meta.className = "plan-meta";
+        meta.textContent = [plan.category, plan.time, plan.location].filter(Boolean).join(" · ");
+        details.appendChild(title);
+        if (meta.textContent) details.appendChild(meta);
+        top.appendChild(details);
+
+        if (state.unlocked) {
+          var actions = document.createElement("div");
+          actions.className = "plan-actions";
+          var edit = document.createElement("button");
+          edit.className = "text-button";
+          edit.type = "button";
+          edit.textContent = "Edit";
+          edit.addEventListener("click", function () { openPlanDialog(plan); });
+          var remove = document.createElement("button");
+          remove.className = "text-button";
+          remove.type = "button";
+          remove.textContent = "Delete";
+          remove.addEventListener("click", function () { deletePlan(plan.id); });
+          actions.append(edit, remove);
+          top.appendChild(actions);
+        }
+        card.appendChild(top);
+        card.appendChild(makePlanTags(plan));
+        if (plan.notes) {
+          var notes = document.createElement("p");
+          notes.className = "plan-notes";
+          notes.textContent = plan.notes;
+          card.appendChild(notes);
+        }
+        var venue = plan.location && !plan.location.toUpperCase().includes("TO BE CONFIRMED");
+        if (!state.unlocked && venue && state.reminderEmails.length
+          && !eventHasPassed(plan, dateKey(today.getFullYear(), today.getMonth(), today.getDate()))) {
+          var reminder = document.createElement("button");
+          reminder.className = "text-button";
+          reminder.type = "button";
+          reminder.textContent = "Email reminder";
+          reminder.addEventListener("click", function () { openGmailReminder(plan); });
+          card.appendChild(reminder);
+        }
+        return card;
+      }
+
+      var statusLabels = {
+        confirmed: "Confirmed",
+        "not-confirmed": "Not confirmed",
+        done: "Done",
+        pending: "Pending"
+      };
+
+      function makePlanTags(plan) {
+        var tags = document.createElement("div");
+        tags.className = "plan-tags";
+        if (plan.allocated) {
+          var allocated = document.createElement("span");
+          allocated.className = "plan-tag tag-semester-" + (plan.semester || "1");
+          var star = document.createElement("span");
+          star.className = "allocated-star";
+          star.setAttribute("aria-hidden", "true");
+          star.textContent = "*";
+          allocated.append(star, document.createTextNode(" " + (plan.semester ? "SEM" + plan.semester : "ALLOCATED")));
+          tags.appendChild(allocated);
+        }
+        if (plan.isClub || plan.category === "Club Activation") {
+          var clubTag = document.createElement("span");
+          clubTag.className = "plan-tag tag-club";
+          clubTag.textContent = "CLUB";
+          tags.appendChild(clubTag);
+        }
+        var status = document.createElement("span");
+        status.className = "plan-tag tag-" + (plan.status || "pending");
+        status.textContent = statusLabels[plan.status] || "Pending";
+        tags.appendChild(status);
+        if (plan.company) {
+          var company = document.createElement("span");
+          company.className = "plan-tag tag-company";
+          if (plan.companyColor && /^#[0-9a-f]{6}$/i.test(plan.companyColor)) company.style.setProperty("--company-color", plan.companyColor);
+          company.textContent = plan.company;
+          tags.appendChild(company);
+        }
+        return tags;
+      }
+
+      function renderMonthAllocated() {
+        var plans = plansForMonth(current.year, current.month).filter(function (plan) { return plan.allocated; });
+        var container = el("monthAllocatedList");
+        el("monthAllocatedTitle").textContent = months[current.month] + " " + current.year + " · Allocated programs";
+        container.textContent = "";
+        el("monthAllocated").hidden = !plans.length;
+        plans.forEach(function (plan) {
+          var item = document.createElement("article");
+          item.className = "month-allocated-item";
+          item.appendChild(makePlanCard(plan));
+          container.appendChild(item);
+        });
+      }
+
+      function openGmailReminder(plan) {
+        if (!state.reminderEmails.length) {
+          showNotice("Ask an admin to set at least one reminder recipient first.");
+          return;
+        }
+        var dateText = plan.precision === "month"
+          ? months[parseDate(plan.date).getMonth()] + " " + parseDate(plan.date).getFullYear() + " (date to be confirmed)"
+          : formatDate(plan.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+        var subject = "Fundas Club reminder: " + plan.title;
+        var body = [
+          "Fundas Promotions activity reminder",
+          "Event: " + plan.title,
+          "Date: " + dateText,
+          "Venue: " + (plan.location || "To be confirmed"),
+          "Status: " + (statusLabels[plan.status] || "Pending"),
+          plan.notes || ""
+        ].filter(Boolean).join("\n");
+        var url = "https://mail.google.com/mail/?view=cm&fs=1&to="
+          + encodeURIComponent(state.reminderEmails.join(","))
+          + "&su=" + encodeURIComponent(subject)
+          + "&body=" + encodeURIComponent(body);
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      function parseDelimitedRows(text, delimiter) {
+        var rows = [];
+        var row = [];
+        var field = "";
+        var inQuotes = false;
+        for (var index = 0; index < text.length; index += 1) {
+          var character = text[index];
+          if (character === '"') {
+            if (inQuotes && text[index + 1] === '"') {
+              field += '"';
+              index += 1;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (character === delimiter && !inQuotes) {
+            row.push(field.trim());
+            field = "";
+          } else if ((character === "\n" || character === "\r") && !inQuotes) {
+            if (character === "\r" && text[index + 1] === "\n") index += 1;
+            row.push(field.trim());
+            field = "";
+            if (row.some(function (value) { return value !== ""; })) rows.push(row);
+            row = [];
+          } else {
+            field += character;
+          }
+        }
+        if (field || row.length) {
+          row.push(field.trim());
+          if (row.some(function (value) { return value !== ""; })) rows.push(row);
+        }
+        return rows;
+      }
+
+      function normalizeHeader(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      function parseAllocatedMonth(value, fallbackYear) {
+        var normalized = value.trim().replace(/(\d)(st|nd|rd|th)\b/ig, "$1");
+        var numericDate = normalized.match(/^(20\d{2})[-/](\d{1,2})(?:[-/](\d{1,2}))?$/);
+        if (numericDate) {
+          var numericYear = Number(numericDate[1]);
+          var numericMonth = Number(numericDate[2]) - 1;
+          var numericDay = numericDate[3] ? Number(numericDate[3]) : 1;
+          if (numericMonth < 0 || numericMonth > 11) return null;
+          if (numericDay < 1 || numericDay > new Date(numericYear, numericMonth + 1, 0).getDate()) return null;
+          return {
+            year: numericYear,
+            month: numericMonth,
+            day: numericDay,
+            precision: numericDate[3] ? "day" : "month"
+          };
+        }
+        var monthMatch = normalized.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i);
+        if (!monthMatch) return null;
+        var monthIndex = months.map(function (month) { return month.toLowerCase(); }).indexOf(monthMatch[1].toLowerCase());
+        var dayMatch = normalized.match(/\b(\d{1,2})\s+(?:of\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/i)
+          || normalized.match(/\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})\b/i);
+        var yearMatch = normalized.match(/\b(20\d{2})\b/);
+        var year = yearMatch ? Number(yearMatch[1]) : fallbackYear;
+        var day = dayMatch ? Number(dayMatch[1]) : 1;
+        var daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        if (day > daysInMonth) return null;
+        return { year: year, month: monthIndex, day: day, precision: dayMatch ? "day" : "month" };
+      }
+
+      function makeImportedPlan(title, dateParts, location, semester, status, extra) {
+        var normalizedLocation = (location || "").trim();
+        return {
+          id: randomId(),
+          date: dateKey(dateParts.year, dateParts.month, dateParts.precision === "day" ? dateParts.day : 1),
+          precision: dateParts.precision,
+          title: title.trim(),
+          category: "Club Activation",
+          time: "",
+          location: normalizedLocation,
+          notes: extra || "Allocated Fundas Club semester activation.",
+          semester: semester,
+          status: status || (/to be confirmed/i.test(normalizedLocation) ? "not-confirmed" : "pending"),
+          company: "Fundas Club",
+          companyColor: "#3478c8",
+          isClub: true,
+          allocated: true,
+          source: "import"
+        };
+      }
+
+      function importScheduleRows(rows) {
+        var imported = [];
+        var currentSemester = "";
+        var groupedHeader = null;
+        var yearPattern = /^year\s*(\d+)$/i;
+        var currentCalendarYear = 2027;
+
+        rows.forEach(function (row, rowIndex) {
+          var rowText = row.join(" ").trim();
+          var semesterMatch = rowText.match(/semester\s*([12])/i);
+          if (semesterMatch) currentSemester = semesterMatch[1];
+
+          if (row.some(function (cell) { return yearPattern.test(cell.trim()); })
+            && row.map(normalizeHeader).filter(function (value) { return value === "month"; }).length >= 1) {
+            groupedHeader = row;
+            return;
+          }
+          if (!groupedHeader) return;
+
+          for (var group = 0; group < groupedHeader.length; group += 1) {
+            var yearCell = groupedHeader[group].trim().match(yearPattern);
+            if (!yearCell) continue;
+            var yearNumber = Number(yearCell[1]);
+            var monthIndex = group + 1;
+            var venueIndex = group + 2;
+            var title = (row[group] || "").trim();
+            var monthValue = (row[monthIndex] || "").trim();
+            var venue = (row[venueIndex] || "").trim();
+            if (!title || !monthValue) continue;
+            var fallbackYear = yearNumber === 1 ? currentCalendarYear : currentCalendarYear + yearNumber - 1;
+            var dateParts = parseAllocatedMonth(monthValue, fallbackYear);
+            if (!dateParts) continue;
+            if (yearNumber > 1 && !/\b20\d{2}\b/.test(monthValue)) {
+              dateParts.year = fallbackYear;
+            }
+            imported.push(makeImportedPlan(title, dateParts, venue, currentSemester, "", ""));
+          }
+        });
+
+        if (imported.length) return imported;
+
+        var headerRowIndex = rows.findIndex(function (row) {
+          var headers = row.map(normalizeHeader);
+          return headers.indexOf("title") !== -1 && headers.indexOf("month") !== -1
+            || headers.indexOf("event") !== -1 && (headers.indexOf("date") !== -1 || headers.indexOf("month") !== -1);
+        });
+        if (headerRowIndex < 0) {
+          throw new Error("Could not find a schedule table. Use Year 1/2/3, Month and Venue columns, or an Event/Title and Date/Month table.");
+        }
+        var headers = rows[headerRowIndex].map(normalizeHeader);
+        function column(names) {
+          for (var nameIndex = 0; nameIndex < names.length; nameIndex += 1) {
+            var found = headers.indexOf(names[nameIndex]);
+            if (found !== -1) return found;
+          }
+          return -1;
+        }
+        var titleColumn = column(["title", "event", "program", "programme", "activation", "club"]);
+        var dateColumn = column(["date", "month", "eventdate"]);
+        var venueColumn = column(["venue", "location"]);
+        var yearColumn = column(["year"]);
+        var semesterColumn = column(["semester", "sem"]);
+        var statusColumn = column(["status", "progress"]);
+        var companyColumn = column(["company", "partner"]);
+        var colorColumn = column(["companycolor", "partnercolor", "color"]);
+        var notesColumn = column(["notes", "details", "description"]);
+        var allocatedColumn = column(["allocated"]);
+        rows.slice(headerRowIndex + 1).forEach(function (row) {
+          var title = (row[titleColumn] || "").trim();
+          var dateValue = (row[dateColumn] || "").trim();
+          if (!title || !dateValue) return;
+          var explicitYear = yearColumn !== -1 ? Number(row[yearColumn]) : NaN;
+          var year = Number.isFinite(explicitYear) && explicitYear >= 1900 ? explicitYear : currentCalendarYear;
+          var dateParts = parseAllocatedMonth(dateValue, year);
+          if (!dateParts) return;
+          if (dateParts.precision === "month" && Number.isFinite(explicitYear)) dateParts.year = explicitYear;
+          var plan = makeImportedPlan(
+            title,
+            dateParts,
+            venueColumn === -1 ? "" : row[venueColumn],
+            semesterColumn === -1 ? "" : String(row[semesterColumn] || "").replace(/\D/g, "").slice(0, 1),
+            statusColumn === -1 ? "" : (row[statusColumn] || "").toLowerCase().replace(/\s+/g, "-"),
+            notesColumn === -1 ? "" : row[notesColumn]
+          );
+          if (companyColumn !== -1 && row[companyColumn]) plan.company = row[companyColumn].trim();
+          if (colorColumn !== -1 && /^#[0-9a-f]{6}$/i.test(row[colorColumn] || "")) plan.companyColor = row[colorColumn];
+          if (allocatedColumn !== -1) plan.allocated = !/^(no|false|0)$/i.test(row[allocatedColumn] || "");
+          if (plan.status && !statusLabels[plan.status]) plan.status = "pending";
+          imported.push(plan);
+        });
+        return imported;
+      }
+
+      var externalScripts = {};
+      function loadExternalScript(url, globalName) {
+        if (window[globalName]) return Promise.resolve(window[globalName]);
+        if (externalScripts[url]) return externalScripts[url];
+        externalScripts[url] = new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = url;
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.onload = function () {
+            if (window[globalName]) resolve(window[globalName]);
+            else reject(new Error("The document reader did not initialize."));
+          };
+          script.onerror = function () { reject(new Error("Could not load a document reader. Check your internet connection and try again.")); };
+          document.head.appendChild(script);
+        });
+        return externalScripts[url];
+      }
+
+      function rowsFromText(text) {
+        text = String(text || "").replace(/^\uFEFF/, "");
+        var firstDataLine = text.split(/\r?\n/).filter(function (line) { return line.trim(); })[0] || "";
+        var tabCount = (firstDataLine.match(/\t/g) || []).length;
+        var commaCount = (firstDataLine.match(/,/g) || []).length;
+        return parseDelimitedRows(text, tabCount > commaCount ? "\t" : ",");
+      }
+
+      async function rowsFromSpreadsheet(file) {
+        var XLSX = await loadExternalScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", "XLSX");
+        var workbook = XLSX.read(await file.arrayBuffer(), { type: "array", raw: false });
+        return workbook.SheetNames.reduce(function (allRows, name) {
+          var sheetRows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, raw: false, defval: "" });
+          return allRows.concat(sheetRows.map(function (row) { return row.map(function (cell) { return String(cell); }); }));
+        }, []);
+      }
+
+      function tableRowsFromHtml(html) {
+        var parsed = new DOMParser().parseFromString(html, "text/html");
+        var rows = Array.from(parsed.querySelectorAll("table tr")).map(function (row) {
+          return Array.from(row.querySelectorAll("th,td")).map(function (cell) { return cell.textContent.trim(); });
+        }).filter(function (row) { return row.some(function (cell) { return cell; }); });
+        if (rows.length) return rows;
+        return rowsFromText(Array.from(parsed.querySelectorAll("p")).map(function (p) { return p.textContent; }).join("\n"));
+      }
+
+      async function rowsFromWordDocument(file) {
+        var mammoth = await loadExternalScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", "mammoth");
+        var result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+        var rows = tableRowsFromHtml(result.value);
+        if (!rows.length) throw new Error("No table or delimited schedule was found in the Word document.");
+        return rows;
+      }
+
+      async function createOcrWorker() {
+        var Tesseract = await loadExternalScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", "Tesseract");
+        return Tesseract.createWorker("eng");
+      }
+
+      async function rowsFromImage(file) {
+        var worker = await createOcrWorker();
+        try {
+          showNotice("Reading text from the image in this browser…");
+          var result = await worker.recognize(file);
+          return rowsFromText(result.data.text);
+        } finally {
+          await worker.terminate();
+        }
+      }
+
+      function pdfPageAsText(items) {
+        var lines = new Map();
+        items.forEach(function (item) {
+          if (!item.str || !item.str.trim()) return;
+          var y = Math.round(item.transform[5] / 3) * 3;
+          if (!lines.has(y)) lines.set(y, []);
+          lines.get(y).push({ x: item.transform[4], width: item.width || 0, text: item.str.trim() });
+        });
+        return Array.from(lines.keys()).sort(function (a, b) { return b - a; }).map(function (y) {
+          var parts = lines.get(y).sort(function (a, b) { return a.x - b.x; });
+          var line = "";
+          var previous = null;
+          parts.forEach(function (part) {
+            if (previous) line += part.x - (previous.x + previous.width) > 24 ? "\t" : " ";
+            line += part.text;
+            previous = part;
+          });
+          return line;
+        }).join("\n");
+      }
+
+      async function rowsFromPdf(file) {
+        var pdfjs = await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "pdfjsLib");
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        var pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+        if (pdf.numPages > 60) throw new Error("This PDF has more than 60 pages. Split it into smaller files and try again.");
+        var worker = null;
+        var pages = [];
+        try {
+          for (var pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+            var page = await pdf.getPage(pageNumber);
+            var content = await page.getTextContent();
+            var text = pdfPageAsText(content.items);
+            if (text.replace(/\s/g, "").length < 20) {
+              if (!worker) worker = await createOcrWorker();
+              showNotice("Scanning PDF page " + pageNumber + " of " + pdf.numPages + " in this browser…");
+              var viewport = page.getViewport({ scale: 1.6 });
+              var canvas = document.createElement("canvas");
+              canvas.width = Math.ceil(viewport.width);
+              canvas.height = Math.ceil(viewport.height);
+              var context = canvas.getContext("2d");
+              if (!context) throw new Error("Could not prepare a PDF page for OCR.");
+              await page.render({ canvasContext: context, viewport: viewport }).promise;
+              var ocr = await worker.recognize(canvas);
+              text = ocr.data.text;
+              canvas.width = 0;
+              canvas.height = 0;
+            }
+            if (text.trim()) pages.push(text);
+          }
+        } finally {
+          if (worker) await worker.terminate();
+        }
+        return rowsFromText(pages.join("\n\n"));
+      }
+
+      async function rowsFromDocument(file) {
+        if (file.size > 25 * 1024 * 1024) throw new Error("Files must be 25 MB or smaller.");
+        var extension = file.name.split(".").pop().toLowerCase();
+        if (extension === "csv" || extension === "tsv" || extension === "txt") return rowsFromText(await file.text());
+        if (extension === "xls" || extension === "xlsx") return rowsFromSpreadsheet(file);
+        if (extension === "docx") return rowsFromWordDocument(file);
+        if (extension === "pdf") return rowsFromPdf(file);
+        if (["png", "jpg", "jpeg", "webp", "tif", "tiff"].indexOf(extension) !== -1) return rowsFromImage(file);
+        throw new Error("Use CSV, TSV, XLS/XLSX, DOCX, PDF, or a supported image. Legacy DOC files are not supported.");
+      }
+
+      async function importScheduleFile(file) {
+        if (!state.unlocked) {
+          showNotice("Only an admin can import a schedule.");
+          return;
+        }
+        if (!file) return;
+        try {
+          var rows = await rowsFromDocument(file);
+          var imported = importScheduleRows(rows);
+          if (!imported.length) {
+            showNotice("No program rows were found. Check the table headers and dates.");
+            return;
+          }
+          var before = state.plans;
+          var knownEvents = new Set(state.plans.map(function (plan) {
+            return [plan.date, plan.precision || "day", plan.title.toLowerCase(), plan.semester || ""].join("|");
+          }));
+          var newPlans = imported.filter(function (plan) {
+            var key = [plan.date, plan.precision || "day", plan.title.toLowerCase(), plan.semester || ""].join("|");
+            if (knownEvents.has(key)) return false;
+            knownEvents.add(key);
+            return true;
+          });
+          if (!newPlans.length) {
+            showNotice("Those allocated programs are already in the calendar.");
+            return;
+          }
+          state.plans = state.plans.concat(newPlans);
+          if (!await saveState()) {
+            state.plans = before;
+            return;
+          }
+          render();
+          showNotice(newPlans.length + " allocated program(s) imported.");
+        } catch (error) {
+          showNotice(error.message || "Could not import that schedule.");
+        } finally {
+          el("programImport").value = "";
+        }
+      }
+
+      function downloadImportTemplate() {
+        var csv = "Event,Date,Venue,Semester,Status,Company,CompanyColor,Allocated,Notes\r\n"
+          + "MUBS (BOT),29 January 2027,FUNDAS,2,Not confirmed,Fundas Club,#3478c8,Yes,Allocated Club activation\r\n"
+          + "MUST (EOT),May 2028,TO BE CONFIRMED,2,Not confirmed,Fundas Club,#3478c8,Yes,Date not specified\r\n";
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "fundas-club-program-template.csv";
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderSelectedPlans() {
+        el("selectedDateLabel").textContent = formatDate(selectedDate);
+        var plans = plansForDate(selectedDate);
+        el("selectedCount").textContent = String(plans.length);
+        var container = el("selectedPlans");
+        container.textContent = "";
+        if (!plans.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          var strong = document.createElement("strong");
+          strong.textContent = "Nothing planned yet";
+          empty.append(strong, document.createTextNode(state.unlocked ? "Add a plan for this date." : "Use Admin access to add or edit plans."));
+          container.appendChild(empty);
+        } else {
+          plans.forEach(function (plan) { container.appendChild(makePlanCard(plan)); });
+        }
+      }
+
+      function renderUpcoming() {
+        var selectedMonth = selectedDate.slice(0, 7);
+        var upcoming = sortedPlans().filter(function (plan) {
+          return plan.precision === "month" ? plan.date.slice(0, 7) >= selectedMonth : plan.date >= selectedDate;
+        }).slice(0, 5);
+        el("upcomingCount").textContent = String(upcoming.length);
+        var container = el("upcomingPlans");
+        container.textContent = "";
+        if (!upcoming.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          var strong = document.createElement("strong");
+          strong.textContent = "No future plans";
+          empty.append(strong, document.createTextNode("Plans from the selected date onward will appear here."));
+          container.appendChild(empty);
+          return;
+        }
+        upcoming.forEach(function (plan) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.className = "upcoming-item";
+          item.style.width = "100%";
+          item.style.border = "0";
+          item.style.background = "transparent";
+          item.style.textAlign = "left";
+          var date = parseDate(plan.date);
+          var dateBox = document.createElement("span");
+          dateBox.className = "upcoming-date";
+          var day = document.createElement("strong");
+          day.textContent = plan.precision === "month" ? months[date.getMonth()].slice(0, 3) : String(date.getDate());
+          var month = document.createElement("span");
+          month.textContent = plan.precision === "month" ? String(date.getFullYear()) : months[date.getMonth()].slice(0, 3);
+          dateBox.append(day, month);
+          var copy = document.createElement("span");
+          copy.className = "upcoming-copy";
+          var title = document.createElement("strong");
+          title.textContent = plan.title;
+          var meta = document.createElement("span");
+          meta.textContent = (plan.precision === "month" ? "Month allocated" : formatDate(plan.date, { month: "short", year: "numeric" })) + (plan.time ? " · " + plan.time : "");
+          copy.append(title, meta);
+          item.append(dateBox, copy);
+          item.setAttribute("aria-label", plan.title + ", " + formatPlanDate(plan));
+          item.addEventListener("click", function () {
+            selectedDate = plan.date;
+            var selected = parseDate(plan.date);
+            current.year = selected.getFullYear();
+            current.month = selected.getMonth();
+            render();
+          });
+          container.appendChild(item);
+        });
+      }
+
+      function renderPrintPlans() {
+        var section = el("printPlans");
+        section.textContent = "";
+        var heading = document.createElement("h2");
+        heading.textContent = "Plans this month";
+        section.appendChild(heading);
+        var plans = plansForMonth(current.year, current.month);
+        if (!plans.length) {
+          var empty = document.createElement("p");
+          empty.className = "print-empty";
+          empty.textContent = "No plans scheduled this month.";
+          section.appendChild(empty);
+          return;
+        }
+        var list = document.createElement("div");
+        list.className = "print-plan-list";
+        plans.forEach(function (plan) {
+          var item = document.createElement("div");
+          item.className = "print-plan";
+          var title = document.createElement("strong");
+          title.textContent = formatPlanDate(plan) + " — " + (plan.allocated ? "* " : "") + plan.title;
+          var meta = document.createElement("span");
+          meta.textContent = [plan.category, plan.semester ? "SEM" + plan.semester : "", plan.status, plan.time, plan.location, plan.company, plan.notes].filter(Boolean).join(" · ");
+          item.append(title);
+          if (meta.textContent) item.append(meta);
+          list.appendChild(item);
+        });
+        section.appendChild(list);
+      }
+
+      function renderPrintRange(startYear, endYear) {
+        var container = el("printRange");
+        container.textContent = "";
+        var heading = document.createElement("h1");
+        heading.textContent = "Fundas Promotions Calendar · " + startYear + (endYear === startYear ? "" : "–" + endYear);
+        container.appendChild(heading);
+        for (var year = startYear; year <= endYear; year += 1) {
+          var yearSection = document.createElement("section");
+          yearSection.className = "print-year";
+          var yearHeading = document.createElement("h2");
+          yearHeading.textContent = String(year);
+          yearSection.appendChild(yearHeading);
+          var monthGrid = document.createElement("div");
+          monthGrid.className = "print-month-grid";
+          for (var month = 0; month < 12; month += 1) {
+            var monthSection = document.createElement("section");
+            monthSection.className = "print-month";
+            var monthHeading = document.createElement("h3");
+            monthHeading.textContent = months[month];
+            monthSection.appendChild(monthHeading);
+            var monthPlans = plansForMonth(year, month);
+            if (!monthPlans.length) {
+              var empty = document.createElement("span");
+              empty.className = "print-empty";
+              empty.textContent = "No events scheduled";
+              monthSection.appendChild(empty);
+            } else {
+              var list = document.createElement("ul");
+              monthPlans.forEach(function (plan) {
+                var item = document.createElement("li");
+                var title = document.createElement("strong");
+                var eventDate = plan.precision === "month"
+                  ? "Date pending"
+                  : String(parseDate(plan.date).getDate()).padStart(2, "0");
+                title.textContent = eventDate + " · " + (plan.allocated ? "* " : "") + plan.title;
+                var details = document.createElement("span");
+                details.textContent = [
+                  statusLabels[plan.status] || "Pending",
+                  plan.category,
+                  plan.semester ? "SEM" + plan.semester : "",
+                  plan.time,
+                  plan.location,
+                  plan.company,
+                  plan.notes
+                ].filter(Boolean).join(" · ");
+                item.append(title);
+                if (details.textContent) item.append(details);
+                list.appendChild(item);
+              });
+              monthSection.appendChild(list);
+            }
+            monthGrid.appendChild(monthSection);
+          }
+          yearSection.appendChild(monthGrid);
+          container.appendChild(yearSection);
+        }
+      }
+
+      function openPlanDialog(plan) {
+        if (!state.unlocked) {
+          showNotice("Unlock editing before changing plans.");
+          return;
+        }
+        editingPlanId = plan ? plan.id : null;
+        el("planDialogTitle").textContent = plan ? "Edit promotion plan" : "Add a promotion plan";
+        el("planDialogDate").textContent = formatDate(plan ? plan.date : selectedDate);
+        el("planError").textContent = "";
+        el("planForm").reset();
+        var planMonth = plan ? parseDate(plan.date) : parseDate(selectedDate);
+        el("planDatePrecision").value = plan && plan.precision === "month" ? "month" : "day";
+        el("planDate").value = plan && plan.precision !== "month" ? plan.date : dateKey(planMonth.getFullYear(), planMonth.getMonth(), 1);
+        el("planMonth").value = planMonth.getFullYear() + "-" + String(planMonth.getMonth() + 1).padStart(2, "0");
+        if (plan) {
+          el("planTitle").value = plan.title;
+          el("planCategory").value = plan.category || "Activation";
+          el("planTime").value = plan.time || "";
+          el("planLocation").value = plan.location || "";
+          el("planNotes").value = plan.notes || "";
+          el("planSemester").value = plan.semester || "";
+          el("planStatus").value = plan.status || "pending";
+          el("planCompany").value = plan.company || "";
+          el("planCompanyColor").value = plan.companyColor || "#3478c8";
+          el("planAllocated").checked = !!plan.allocated;
+        }
+        updatePlanDateFields();
+        el("emailReminderButton").hidden = !plan || !state.reminderEmails.length;
+        el("emailReminderButton").onclick = plan ? function () { openGmailReminder(plan); } : null;
+        planDialog.showModal();
+        el("planTitle").focus();
+      }
+
+      function updatePlanDateFields() {
+        var monthPrecision = el("planDatePrecision").value === "month";
+        el("planDate").hidden = monthPrecision;
+        el("planDate").required = !monthPrecision;
+        el("planMonth").hidden = !monthPrecision;
+        el("planMonth").required = monthPrecision;
+        var monthValue = monthPrecision ? el("planMonth").value : el("planDate").value.slice(0, 7);
+        if (monthValue) {
+          var date = monthValue.split("-").map(Number);
+          var key = dateKey(date[0], date[1] - 1, 1);
+          el("planDialogDate").textContent = monthPrecision
+            ? months[date[1] - 1] + " " + date[0] + " (date not specified)"
+            : formatDate(el("planDate").value);
+        }
+      }
+
+      async function deletePlan(id) {
+        if (!state.unlocked) return;
+        if (!window.confirm("Delete this plan? This cannot be undone.")) return;
+        var oldPlans = state.plans;
+        state.plans = state.plans.filter(function (plan) { return plan.id !== id; });
+        if (await saveState()) {
+          render();
+          showNotice("Plan deleted.");
+        } else {
+          state.plans = oldPlans;
+        }
+      }
+
+      function randomId() {
+        if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+        return String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+      }
+
+      async function handlePlanSubmit(event) {
+        event.preventDefault();
+        if (!state.unlocked) {
+          el("planError").textContent = "Unlock editing before saving.";
+          return;
+        }
+        var title = el("planTitle").value.trim();
+        if (!title) {
+          el("planError").textContent = "Enter a name for this plan.";
+          return;
+        }
+        var existing = editingPlanId && state.plans.find(function (plan) { return plan.id === editingPlanId; });
+        var precision = el("planDatePrecision").value;
+        var dateValue = precision === "month" ? el("planMonth").value + "-01" : el("planDate").value;
+        if (!dateValue || dateValue.indexOf("NaN") !== -1) {
+          el("planError").textContent = "Choose a valid date or month.";
+          return;
+        }
+        var plan = {
+          id: existing ? existing.id : randomId(),
+          date: dateValue,
+          precision: precision,
+          title: title,
+          category: el("planCategory").value,
+          time: el("planTime").value,
+          location: el("planLocation").value.trim(),
+          notes: el("planNotes").value.trim(),
+          semester: el("planSemester").value,
+          status: el("planStatus").value,
+          company: el("planCompany").value.trim(),
+          companyColor: el("planCompanyColor").value,
+          isClub: el("planCategory").value === "Club Activation" || !!(existing && existing.isClub),
+          allocated: el("planAllocated").checked
+        };
+        if (plan.status === "confirmed" && eventHasPassed(plan, dateKey(today.getFullYear(), today.getMonth(), today.getDate()))) {
+          plan.status = "done";
+        }
+        var oldPlans = state.plans;
+        state.plans = existing
+          ? state.plans.map(function (item) { return item.id === existing.id ? plan : item; })
+          : state.plans.concat(plan);
+        if (await saveState()) {
+          planDialog.close();
+          render();
+          showNotice(existing ? "Plan updated." : "Plan saved.");
+        } else {
+          state.plans = oldPlans;
+        }
+      }
+
+      function openAccessDialog() {
+        el("accessForm").reset();
+        el("accessError").textContent = "";
+        el("accessTitle").textContent = "Admin access";
+        el("accessDescription").textContent = remoteReady
+          ? "Sign in to manage the shared calendar from this device."
+          : "The shared calendar is not available until its Supabase setup is complete.";
+        el("accessEmail").value = ADMIN_EMAIL;
+        el("accessSubmit").textContent = "Sign in";
+        el("accessSubmit").disabled = !remoteReady;
+        accessDialog.showModal();
+        el("accessPin").focus();
+      }
+
+      async function handleAccessSubmit(event) {
+        event.preventDefault();
+        var password = el("accessPin").value;
+        if (!password) {
+          el("accessError").textContent = "Enter the admin password.";
+          return;
+        }
+        try {
+          var response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: requestHeaders(),
+            body: JSON.stringify({ email: ADMIN_EMAIL, password: password })
+          });
+          var session = await response.json();
+          if (!response.ok) {
+            throw new Error(session.msg || session.message || "Sign-in failed. Check the email and password.");
+          }
+          if (!session.user || String(session.user.email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+            throw new Error("This account is not authorized to edit the Fundas calendar.");
+          }
+          accessToken = session.access_token || "";
+          refreshToken = session.refresh_token || "";
+          if (!accessToken) throw new Error("Supabase did not return a valid admin session.");
+          state.unlocked = true;
+          accessDialog.close();
+          el("accessPin").value = "";
+          render();
+          if (initialRemoteState) await requestInitialUpload();
+          if (updateElapsedConfirmedPlans()) {
+            await saveState();
+            render();
+          }
+          showNotice("Signed in. Calendar changes are shared across devices.");
+        } catch (error) {
+          el("accessError").textContent = error.message || "Could not sign in.";
+          el("accessPin").select();
+        }
+      }
+
+      function changeMonth(offset) {
+        var next = new Date(current.year, current.month + offset, 1);
+        current.year = next.getFullYear();
+        current.month = next.getMonth();
+        selectedDate = dateKey(current.year, current.month, 1);
+        viewMode = "month";
+        render();
+      }
+
+      function initSelectors() {
+        months.forEach(function (month, index) {
+          var option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = month;
+          el("monthSelect").appendChild(option);
+        });
+        for (var year = 2000; year <= 2050; year += 1) {
+          var yearOption = document.createElement("option");
+          yearOption.value = String(year);
+          yearOption.textContent = String(year);
+          el("yearSelect").appendChild(yearOption);
+          var yearViewOption = document.createElement("option");
+          yearViewOption.value = String(year);
+          yearViewOption.textContent = String(year);
+          el("yearSelectYear").appendChild(yearViewOption);
+        }
+        el("exportStartYear").value = String(current.year);
+        el("exportEndYear").value = String(current.year);
+        el("monthSelect").addEventListener("change", function () {
+          current.month = Number(this.value);
+          selectedDate = dateKey(current.year, current.month, 1);
+          render();
+        });
+        el("yearSelect").addEventListener("change", function () {
+          current.year = Number(this.value);
+          selectedDate = dateKey(current.year, current.month, 1);
+          render();
+        });
+        el("yearSelectYear").addEventListener("change", function () {
+          current.year = Number(this.value);
+          selectedDate = dateKey(current.year, current.month, 1);
+          render();
+        });
+      }
+
+      el("previousMonth").addEventListener("click", function () { changeMonth(-1); });
+      el("nextMonth").addEventListener("click", function () { changeMonth(1); });
+      el("addPlanButton").addEventListener("click", function () { openPlanDialog(null); });
+      el("addSelectedPlanButton").addEventListener("click", function () { openPlanDialog(null); });
+      el("addDatePlanButton").addEventListener("click", function () { openPlanDialog(null); });
+      el("exportButton").addEventListener("click", function () {
+        el("exportStartYear").value = String(current.year);
+        el("exportEndYear").value = String(current.year);
+        el("exportError").textContent = "";
+        exportDialog.showModal();
+      });
+      el("exportForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var startYear = Number(el("exportStartYear").value);
+        var endYear = Number(el("exportEndYear").value);
+        if (!Number.isInteger(startYear) || !Number.isInteger(endYear)
+          || startYear < 1900 || endYear > 9999 || startYear > endYear) {
+          el("exportError").textContent = "The first year must be the same as or earlier than the last year.";
+          return;
+        }
+        renderPrintRange(startYear, endYear);
+        el("printRange").hidden = false;
+        exportDialog.close();
+        document.body.dataset.exportMode = "range";
+        window.print();
+      });
+      window.addEventListener("afterprint", function () {
+        delete document.body.dataset.exportMode;
+        el("printRange").hidden = true;
+      });
+      el("yearViewButton").addEventListener("click", function () { viewMode = "year"; render(); });
+      el("monthViewButton").addEventListener("click", function () { viewMode = "month"; render(); });
+      el("dateViewButton").addEventListener("click", function () { viewMode = "date"; render(); });
+      el("datePicker").addEventListener("change", function () {
+        if (!this.value) return;
+        selectedDate = this.value;
+        var date = parseDate(selectedDate);
+        current.year = date.getFullYear();
+        current.month = date.getMonth();
+        render();
+      });
+      el("previousDate").addEventListener("click", function () {
+        var date = parseDate(selectedDate);
+        date.setDate(date.getDate() - 1);
+        selectDate(dateKey(date.getFullYear(), date.getMonth(), date.getDate()));
+      });
+      el("nextDate").addEventListener("click", function () {
+        var date = parseDate(selectedDate);
+        date.setDate(date.getDate() + 1);
+        selectDate(dateKey(date.getFullYear(), date.getMonth(), date.getDate()));
+      });
+      el("lockButton").addEventListener("click", function () {
+        if (state.unlocked) {
+          resetAdminSession();
+          render();
+        } else {
+          openAccessDialog();
+        }
+      });
+      el("saveAboutButton").addEventListener("click", async function () {
+        if (!state.unlocked) return;
+        var previousDetails = state.aboutDetails;
+        state.aboutDetails = el("aboutEditor").value.trim();
+        if (!await saveState()) {
+          state.aboutDetails = previousDetails;
+          return;
+        }
+        el("aboutDetails").textContent = state.aboutDetails;
+        showNotice("About details saved.");
+      });
+      el("profileUpload").addEventListener("change", function () {
+        if (!state.unlocked) {
+          this.value = "";
+          showNotice("Only an admin can change the profile picture.");
+          return;
+        }
+        var file = this.files && this.files[0];
+        if (!file) return;
+        if (!file.type || file.type.indexOf("image/") !== 0) {
+          this.value = "";
+          showNotice("Choose a valid image file.");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onerror = function () { showNotice("Could not read the selected image."); };
+        reader.onload = async function () {
+          var image = new Image();
+          image.onerror = function () { showNotice("That image could not be opened."); };
+          image.onload = async function () {
+            var canvas = document.createElement("canvas");
+            var side = Math.min(image.naturalWidth, image.naturalHeight);
+            var cropX = (image.naturalWidth - side) / 2;
+            var cropY = (image.naturalHeight - side) / 2;
+            canvas.width = 320;
+            canvas.height = 320;
+            var context = canvas.getContext("2d");
+            if (!context) {
+              showNotice("Could not prepare the selected image.");
+              return;
+            }
+            context.drawImage(image, cropX, cropY, side, side, 0, 0, canvas.width, canvas.height);
+            var previousImage = state.profileImage;
+            state.profileImage = canvas.toDataURL("image/jpeg", .82);
+            if (!await saveState()) {
+              state.profileImage = previousImage;
+              return;
+            }
+            render();
+            showNotice("Profile picture updated.");
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      el("removeProfileButton").addEventListener("click", async function () {
+        if (!state.unlocked) return;
+        var previousImage = state.profileImage;
+        state.profileImage = "";
+        if (!await saveState()) {
+          state.profileImage = previousImage;
+          return;
+        }
+        el("profileUpload").value = "";
+        render();
+        showNotice("Profile picture removed.");
+      });
+      el("planForm").addEventListener("submit", handlePlanSubmit);
+      el("planDate").addEventListener("change", function () {
+        if (this.value) el("planDialogDate").textContent = formatDate(this.value);
+      });
+      el("planDatePrecision").addEventListener("change", updatePlanDateFields);
+      el("planDate").addEventListener("change", updatePlanDateFields);
+      el("planMonth").addEventListener("change", updatePlanDateFields);
+      el("accessForm").addEventListener("submit", handleAccessSubmit);
+      el("programImport").addEventListener("change", function () {
+        importScheduleFile(this.files && this.files[0]);
+      });
+      el("downloadImportTemplate").addEventListener("click", downloadImportTemplate);
+      el("saveReminderEmail").addEventListener("click", async function () {
+        if (!state.unlocked) return;
+        var recipients = normalizeRecipients(el("reminderEmails").value);
+        var invalidRecipient = recipients.find(function (email) {
+          return !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email);
+        });
+        if (invalidRecipient) {
+          showNotice("Check the email address: " + invalidRecipient);
+          return;
+        }
+        var previousRecipients = state.reminderEmails;
+        state.reminderEmails = recipients;
+        if (!await saveState()) {
+          state.reminderEmails = previousRecipients;
+          return;
+        }
+        render();
+        showNotice(recipients.length ? recipients.length + " reminder recipient(s) saved." : "Reminder recipients removed.");
+      });
+      el("emailReminderButton").addEventListener("click", function () {
+        if (!editingPlanId || !state.reminderEmails.length) return;
+        var plan = state.plans.find(function (item) { return item.id === editingPlanId; });
+        if (plan) openGmailReminder(plan);
+      });
+      window.setInterval(function () {
+        today = new Date();
+        if (updateElapsedConfirmedPlans()) {
+          saveState().then(render);
+        }
+      }, 60000);
+      window.setInterval(async function () {
+        if (!remoteReady || state.unlocked || document.hidden) return;
+        try {
+          var response = await fetch(CALENDAR_API + "?id=eq.1&select=payload,updated_at", {
+            headers: requestHeaders()
+          });
+          if (!response.ok) throw new Error("Could not refresh the shared calendar (" + response.status + ").");
+          var rows = await response.json();
+          if (rows[0] && rows[0].updated_at !== remoteUpdatedAt) {
+            remoteUpdatedAt = rows[0].updated_at;
+            applySavedPayload(rows[0].payload || {});
+            render();
+          }
+        } catch (error) {
+          showNotice(error.message || "Could not refresh the shared calendar.");
+        }
+      }, 30000);
+      document.querySelectorAll("[data-close]").forEach(function (button) {
+        button.addEventListener("click", function () { document.getElementById(button.dataset.close).close(); });
+      });
+      [planDialog, accessDialog, exportDialog].forEach(function (dialog) {
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+      });
+
+      initSelectors();
+      render();
+      loadState().then(render);
+    })();
+  </script>
+</body>
+</html>
