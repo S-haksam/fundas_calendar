@@ -405,6 +405,8 @@
     .print-only { display: none; }
     [hidden] { display: none !important; }
     .view-switcher { display: flex; gap: 5px; width: max-content; margin: -4px 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .display-company-filter { display: flex; align-items: center; gap: 9px; margin: -8px 0 18px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .display-company-filter .select { min-width: 190px; }
     .view-button { min-width: 90px; min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: #705d60; font-size: 13px; font-weight: 700; }
     .view-button[aria-selected="true"] { background: var(--green); color: white; }
     .year-view { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
@@ -511,6 +513,8 @@
       .year-month { padding: 13px; }
       .view-switcher { width: 100%; }
       .view-button { flex: 1; min-width: 0; }
+      .display-company-filter { align-items: flex-start; flex-direction: column; }
+      .display-company-filter .select { width: 100%; }
       .about-panel { padding: 18px; }
     }
     @page { size: landscape; margin: 12mm; }
@@ -519,7 +523,7 @@
       .topbar { min-height: auto; padding: 0 0 12px; border-bottom: 2px solid #c82032; background: white; color: #352326; }
       .brand-avatar { width: 34px; height: 34px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .brand-subtitle { color: #806f70; }
-      .top-actions, .intro .button, .intro-copy, .calendar-toolbar .arrow-group, .filters,
+      .top-actions, .intro .button, .intro-copy, .calendar-toolbar .arrow-group, .filters, .display-company-filter,
       .sidebar, .calendar-legend, .event-markers, .notice, dialog, .print-hide, .view-switcher,
       .admin-tools, .year-toolbar select, .year-month-header button, .date-picker,
       .date-navigation .icon-button, .plan-actions, #addDatePlanButton { display: none !important; }
@@ -609,6 +613,12 @@
       <button class="view-button" id="monthViewButton" type="button" role="tab" aria-selected="true">Month</button>
       <button class="view-button" id="dateViewButton" type="button" role="tab" aria-selected="false">Date</button>
     </nav>
+    <div class="display-company-filter">
+      <label for="companyFilter">Display by company</label>
+      <select class="select" id="companyFilter" aria-label="Display activations by company">
+        <option value="">All companies</option>
+      </select>
+    </div>
 
     <div class="workspace" id="monthView">
       <section class="panel calendar-panel" aria-label="Promotions calendar">
@@ -674,7 +684,7 @@
     </div>
     <section class="year-view" id="yearView" aria-label="Year at a glance" hidden>
       <div class="year-toolbar" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <div><h2 id="yearViewTitle" style="margin:0">2027 at a glance</h2><p style="margin:3px 0 0;color:var(--muted);font-size:13px">Every month and all scheduled events.</p><div class="semester-legend"><span><i class="status-dot-swatch" style="background:#c82032"></i>SEM1</span><span><i class="status-dot-swatch" style="background:#d3a80a"></i>SEM2</span><span><i class="status-dot-swatch" style="background:#3173c8"></i>CLUB</span><span>Company colors are customizable</span></div></div>
+        <div><h2 id="yearViewTitle" style="margin:0">2027 at a glance</h2><p style="margin:3px 0 0;color:var(--muted);font-size:13px">Every month and all scheduled events.</p><div class="semester-legend"><span id="companyViewLegend">CLUB</span><span><i class="status-dot-swatch" style="background:#c82032"></i>SEM1</span><span><i class="status-dot-swatch" style="background:#d3a80a"></i>SEM2</span></div></div>
         <label class="sr-only" for="yearSelectYear">Choose year</label>
         <select class="select" id="yearSelectYear" aria-label="Choose year for year view"></select>
       </div>
@@ -883,6 +893,7 @@
       var current = { year: 2027, month: 0 };
       var selectedDate = dateKey(2027, 0, 1);
       var viewMode = "year";
+      var selectedCompany = "";
       var state = {
         plans: [],
         unlocked: false,
@@ -1191,7 +1202,9 @@
       }
 
       function plansForDate(key) {
-        return state.plans.filter(function (plan) { return plan.date === key && plan.precision !== "month"; }).sort(function (a, b) {
+        return state.plans.filter(function (plan) {
+          return plan.date === key && plan.precision !== "month" && companyMatchesFilter(plan);
+        }).sort(function (a, b) {
           return (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title);
         });
       }
@@ -1204,9 +1217,55 @@
       }
 
       function sortedPlans() {
-        return state.plans.slice().sort(function (a, b) {
+        return state.plans.filter(companyMatchesFilter).sort(function (a, b) {
           return a.date.localeCompare(b.date) || (a.time || "99:99").localeCompare(b.time || "99:99");
         });
+      }
+
+      function companyMatchesFilter(plan) {
+        return !selectedCompany || companyKey(plan) === selectedCompany;
+      }
+
+      function companyColorForPlan(plan) {
+        var color = String(plan.companyColor || "").trim();
+        return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#758078";
+      }
+
+      function companyKey(plan) {
+        return JSON.stringify([
+          String(plan.company || "").trim().toLowerCase(),
+          companyColorForPlan(plan)
+        ]);
+      }
+
+      function renderCompanyFilter() {
+        var select = el("companyFilter");
+        var companiesByKey = new Map();
+        state.plans.forEach(function (plan) {
+          var company = String(plan.company || "").trim();
+          if (company && !companiesByKey.has(companyKey(plan))) {
+            companiesByKey.set(companyKey(plan), { name: company, color: companyColorForPlan(plan) });
+          }
+        });
+        var companies = Array.from(companiesByKey.entries()).sort(function (a, b) {
+          return a[1].name.localeCompare(b[1].name) || a[1].color.localeCompare(b[1].color);
+        });
+        if (selectedCompany && !companiesByKey.has(selectedCompany)) selectedCompany = "";
+
+        select.textContent = "";
+        var allOption = document.createElement("option");
+        allOption.value = "";
+        allOption.textContent = "All companies";
+        select.appendChild(allOption);
+        companies.forEach(function (entry) {
+          var option = document.createElement("option");
+          option.value = entry[0];
+          option.textContent = entry[1].name;
+          select.appendChild(option);
+        });
+        select.value = selectedCompany;
+        var selectedEntry = selectedCompany ? companiesByKey.get(selectedCompany) : null;
+        el("companyViewLegend").textContent = selectedEntry ? selectedEntry.name : "CLUB";
       }
 
       function updateHeader() {
@@ -1233,6 +1292,7 @@
       function render() {
         today = new Date();
         updateElapsedConfirmedPlans();
+        renderCompanyFilter();
         el("headingYear").textContent = current.year;
         el("monthTitle").textContent = months[current.month] + " " + current.year;
         el("monthSubtitle").textContent = "Select a date to view its plans";
@@ -2356,6 +2416,10 @@
         }
         el("exportStartYear").value = String(current.year);
         el("exportEndYear").value = String(current.year);
+        el("companyFilter").addEventListener("change", function () {
+          selectedCompany = this.value;
+          render();
+        });
         el("monthSelect").addEventListener("change", function () {
           current.month = Number(this.value);
           selectedDate = dateKey(current.year, current.month, 1);
