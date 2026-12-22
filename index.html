@@ -223,6 +223,7 @@
     .day-cell.today .day-number { background: var(--green); color: white; }
     .day-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; font-size: 13px; }
     .day-plan-list { display: grid; width: 100%; gap: 3px; overflow: hidden; }
+    .day-plan-company { overflow: hidden; padding: 1px 3px; border-left: 2px solid var(--company-color, #758078); color: #352326; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .day-plan-title { overflow: hidden; padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,.7); color: #49373a; font-size: 10px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
     .day-plan-more { color: #665458; font-size: 9px; font-weight: 700; }
     .event-markers { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 3px; }
@@ -261,6 +262,7 @@
     }
     .selected-date-label { margin: -7px 0 15px; color: var(--muted); font-size: 12px; }
     .plan-list { display: grid; gap: 9px; }
+    .plan-company-group { display: grid; gap: 6px; }
     .plan-card {
       padding: 12px;
       border: 1px solid var(--line);
@@ -296,6 +298,7 @@
     .month-allocated { display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
     .month-allocated h3 { margin: 0; font-size: 14px; }
     .month-allocated-list { display: grid; gap: 8px; }
+    .month-allocated-company-group { display: grid; gap: 6px; }
     .month-allocated-item { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fffdfa; }
     .month-allocated-item .plan-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
     .status-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 10px; }
@@ -426,6 +429,8 @@
     .mini-day.status-pending { border-radius: 6px; background: #f5e8ec; color: #792d40; }
     .mini-day:hover { background: #ffe5e1; }
     .year-events { display: grid; gap: 7px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .year-company-group { display: grid; gap: 4px; }
+    .year-company-brand { width: max-content; max-width: 100%; }
     .year-event { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; gap: 6px; align-items: start; color: #594548; font-size: 11px; }
     .year-event-date { padding: 0; border: 0; background: transparent; color: var(--green); font-weight: 800; text-align: left; }
     .year-event-details { display: grid; min-width: 0; gap: 2px; }
@@ -1205,7 +1210,8 @@
         return state.plans.filter(function (plan) {
           return plan.date === key && plan.precision !== "month" && companyMatchesFilter(plan);
         }).sort(function (a, b) {
-          return (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title);
+          return compareCompanyNames(companyNameForPlan(a), companyNameForPlan(b))
+            || (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title);
         });
       }
 
@@ -1226,29 +1232,63 @@
         return !selectedCompany || companyKey(plan) === selectedCompany;
       }
 
+      function companyNameForPlan(plan) {
+        return String(plan.company || "").trim();
+      }
+
+      function compareCompanyNames(a, b) {
+        if (!a) return b ? 1 : 0;
+        if (!b) return -1;
+        return a.localeCompare(b, undefined, { sensitivity: "base" });
+      }
+
       function companyColorForPlan(plan) {
         var color = String(plan.companyColor || "").trim();
         return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#758078";
       }
 
       function companyKey(plan) {
-        return JSON.stringify([
-          String(plan.company || "").trim().toLowerCase(),
-          companyColorForPlan(plan)
-        ]);
+        return companyNameForPlan(plan).toLowerCase();
+      }
+
+      function groupPlansByCompany(plans) {
+        var groups = new Map();
+        plans.forEach(function (plan) {
+          var key = companyKey(plan);
+          if (!groups.has(key)) {
+            groups.set(key, {
+              name: companyNameForPlan(plan) || "No company assigned",
+              color: companyColorForPlan(plan),
+              plans: []
+            });
+          }
+          groups.get(key).plans.push(plan);
+        });
+        return Array.from(groups.values()).sort(function (a, b) {
+          return compareCompanyNames(a.name === "No company assigned" ? "" : a.name,
+            b.name === "No company assigned" ? "" : b.name);
+        });
+      }
+
+      function makeCompanyBrand(name, color) {
+        var brand = document.createElement("span");
+        brand.className = "plan-tag tag-company";
+        brand.style.setProperty("--company-color", color);
+        brand.textContent = name;
+        return brand;
       }
 
       function renderCompanyFilter() {
         var select = el("companyFilter");
         var companiesByKey = new Map();
         state.plans.forEach(function (plan) {
-          var company = String(plan.company || "").trim();
+          var company = companyNameForPlan(plan);
           if (company && !companiesByKey.has(companyKey(plan))) {
-            companiesByKey.set(companyKey(plan), { name: company, color: companyColorForPlan(plan) });
+            companiesByKey.set(companyKey(plan), { name: company });
           }
         });
         var companies = Array.from(companiesByKey.entries()).sort(function (a, b) {
-          return a[1].name.localeCompare(b[1].name) || a[1].color.localeCompare(b[1].color);
+          return a[1].name.localeCompare(b[1].name, undefined, { sensitivity: "base" });
         });
         if (selectedCompany && !companiesByKey.has(selectedCompany)) selectedCompany = "";
 
@@ -1265,7 +1305,7 @@
         });
         select.value = selectedCompany;
         var selectedEntry = selectedCompany ? companiesByKey.get(selectedCompany) : null;
-        el("companyViewLegend").textContent = selectedEntry ? selectedEntry.name : "CLUB";
+        el("companyViewLegend").textContent = selectedEntry ? selectedEntry.name : "All companies";
       }
 
       function updateHeader() {
@@ -1407,7 +1447,13 @@
             empty.textContent = "No events scheduled";
             events.appendChild(empty);
           } else {
-            monthEvents.forEach(function (plan) {
+            groupPlansByCompany(monthEvents).forEach(function (group) {
+              var companyGroup = document.createElement("section");
+              companyGroup.className = "year-company-group";
+              var companyBrand = makeCompanyBrand(group.name, group.color);
+              companyBrand.classList.add("year-company-brand");
+              companyGroup.appendChild(companyBrand);
+              group.plans.forEach(function (plan) {
               var eventRow = document.createElement("div");
               eventRow.className = "year-event status-" + (plan.status || "pending")
                 + (plan.allocated ? " allocated" : "");
@@ -1447,7 +1493,7 @@
                 meta.textContent = metaText;
                 details.appendChild(meta);
               }
-              details.appendChild(makePlanTags(plan));
+              details.appendChild(makePlanTags(plan, false));
               if (plan.notes) {
                 var notes = document.createElement("span");
                 notes.className = "year-event-notes";
@@ -1475,8 +1521,10 @@
                 actions.append(editButton, deleteButton);
                 eventRow.appendChild(actions);
               }
-              events.appendChild(eventRow);
+              companyGroup.appendChild(eventRow);
             });
+            events.appendChild(companyGroup);
+          });
           }
           card.appendChild(events);
           container.appendChild(card);
@@ -1499,7 +1547,20 @@
           container.appendChild(empty);
           return;
         }
-        plans.forEach(function (plan) { container.appendChild(makePlanCard(plan)); });
+        renderPlanGroups(container, plans);
+      }
+
+      function renderPlanGroups(container, plans) {
+        container.textContent = "";
+        groupPlansByCompany(plans).forEach(function (group) {
+          var companyGroup = document.createElement("section");
+          companyGroup.className = "plan-company-group";
+          companyGroup.appendChild(makeCompanyBrand(group.name, group.color));
+          group.plans.forEach(function (plan) {
+            companyGroup.appendChild(makePlanCard(plan, false));
+          });
+          container.appendChild(companyGroup);
+        });
       }
 
       function renderCalendar() {
@@ -1530,12 +1591,20 @@
             var titles = document.createElement("span");
             titles.className = "day-plan-list";
             titles.setAttribute("aria-hidden", "true");
-            dayPlans.slice(0, 3).forEach(function (plan) {
-              var title = document.createElement("span");
-              title.className = "day-plan-title";
-              title.textContent = [plan.title, plan.time, plan.location].filter(Boolean).join(" · ");
-              title.title = [plan.title, plan.category, plan.time, plan.location, plan.notes].filter(Boolean).join(" · ");
-              titles.appendChild(title);
+            var visiblePlans = dayPlans.slice(0, 3);
+            groupPlansByCompany(visiblePlans).forEach(function (group) {
+              var brand = document.createElement("span");
+              brand.className = "day-plan-company";
+              brand.style.setProperty("--company-color", group.color);
+              brand.textContent = group.name;
+              titles.appendChild(brand);
+              group.plans.forEach(function (plan) {
+                var title = document.createElement("span");
+                title.className = "day-plan-title";
+                title.textContent = [plan.title, plan.time, plan.location].filter(Boolean).join(" · ");
+                title.title = [plan.title, plan.category, plan.time, plan.location, plan.notes].filter(Boolean).join(" · ");
+                titles.appendChild(title);
+              });
             });
             if (dayPlans.length > 3) {
               var extra = document.createElement("span");
@@ -1557,7 +1626,7 @@
         }
       }
 
-      function makePlanCard(plan) {
+      function makePlanCard(plan, includeCompany) {
         var card = document.createElement("article");
         card.className = "plan-card status-" + (plan.status || "pending");
         var top = document.createElement("div");
@@ -1590,7 +1659,7 @@
           top.appendChild(actions);
         }
         card.appendChild(top);
-        card.appendChild(makePlanTags(plan));
+        card.appendChild(makePlanTags(plan, includeCompany));
         if (plan.notes) {
           var notes = document.createElement("p");
           notes.className = "plan-notes";
@@ -1617,7 +1686,7 @@
         pending: "Pending"
       };
 
-      function makePlanTags(plan) {
+      function makePlanTags(plan, includeCompany) {
         var tags = document.createElement("div");
         tags.className = "plan-tags";
         if (plan.allocated) {
@@ -1640,12 +1709,8 @@
         status.className = "plan-tag tag-" + (plan.status || "pending");
         status.textContent = statusLabels[plan.status] || "Pending";
         tags.appendChild(status);
-        if (plan.company) {
-          var company = document.createElement("span");
-          company.className = "plan-tag tag-company";
-          if (plan.companyColor && /^#[0-9a-f]{6}$/i.test(plan.companyColor)) company.style.setProperty("--company-color", plan.companyColor);
-          company.textContent = plan.company;
-          tags.appendChild(company);
+        if (includeCompany !== false && plan.company) {
+          tags.appendChild(makeCompanyBrand(companyNameForPlan(plan), companyColorForPlan(plan)));
         }
         return tags;
       }
@@ -1656,11 +1721,19 @@
         el("monthAllocatedTitle").textContent = months[current.month] + " " + current.year + " · Allocated programs";
         container.textContent = "";
         el("monthAllocated").hidden = !plans.length;
-        plans.forEach(function (plan) {
-          var item = document.createElement("article");
-          item.className = "month-allocated-item";
-          item.appendChild(makePlanCard(plan));
-          container.appendChild(item);
+        groupPlansByCompany(plans).forEach(function (group) {
+          var companyGroup = document.createElement("section");
+          companyGroup.className = "month-allocated-company-group";
+          var companyBrand = makeCompanyBrand(group.name, group.color);
+          companyBrand.classList.add("month-allocated-company-brand");
+          companyGroup.appendChild(companyBrand);
+          group.plans.forEach(function (plan) {
+            var item = document.createElement("article");
+            item.className = "month-allocated-item";
+            item.appendChild(makePlanCard(plan, false));
+            companyGroup.appendChild(item);
+          });
+          container.appendChild(companyGroup);
         });
       }
 
@@ -2072,9 +2145,7 @@
           strong.textContent = "Nothing planned yet";
           empty.append(strong, document.createTextNode(state.unlocked ? "Add a plan for this date." : "Use Admin access to add or edit plans."));
           container.appendChild(empty);
-        } else {
-          plans.forEach(function (plan) { container.appendChild(makePlanCard(plan)); });
-        }
+        } else renderPlanGroups(container, plans);
       }
 
       function renderUpcoming() {
