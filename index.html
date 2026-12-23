@@ -283,6 +283,7 @@
     .plan-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .plan-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
     .plan-meta { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .plan-venue-meta { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
     .plan-notes { margin: 8px 0 0; color: #665458; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .plan-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .plan-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1px solid transparent; border-radius: 20px; font-size: 10px; font-weight: 800; }
@@ -408,8 +409,9 @@
     .print-only { display: none; }
     [hidden] { display: none !important; }
     .view-switcher { display: flex; gap: 5px; width: max-content; margin: -4px 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: white; }
-    .display-company-filter { display: flex; align-items: center; gap: 9px; margin: -8px 0 18px; color: var(--muted); font-size: 13px; font-weight: 700; }
-    .display-company-filter .select { min-width: 190px; }
+    .display-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin: -8px 0 18px; }
+    .display-filter { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .display-filter .select { min-width: 190px; }
     .view-button { min-width: 90px; min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: #705d60; font-size: 13px; font-weight: 700; }
     .view-button[aria-selected="true"] { background: var(--green); color: white; }
     .year-view { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
@@ -435,7 +437,7 @@
     .year-event-date { padding: 0; border: 0; background: transparent; color: var(--green); font-weight: 800; text-align: left; }
     .year-event-details { display: grid; min-width: 0; gap: 2px; }
     .year-event-title { overflow-wrap: anywhere; font-weight: 700; }
-    .year-event-meta, .year-event-notes { color: #806f70; font-size: 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .year-event-meta, .year-event-university, .year-event-venue, .year-event-notes { color: #806f70; font-size: 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
     .year-event .plan-tags { margin-top: 3px; }
     .year-event-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
     .year-event-actions .text-button { padding: 1px 3px; font-size: 10px; }
@@ -518,8 +520,9 @@
       .year-month { padding: 13px; }
       .view-switcher { width: 100%; }
       .view-button { flex: 1; min-width: 0; }
-      .display-company-filter { align-items: flex-start; flex-direction: column; }
-      .display-company-filter .select { width: 100%; }
+      .display-filters { align-items: stretch; flex-direction: column; }
+      .display-filter { align-items: flex-start; flex-direction: column; }
+      .display-filter .select { width: 100%; }
       .about-panel { padding: 18px; }
     }
     @page { size: landscape; margin: 12mm; }
@@ -528,7 +531,7 @@
       .topbar { min-height: auto; padding: 0 0 12px; border-bottom: 2px solid #c82032; background: white; color: #352326; }
       .brand-avatar { width: 34px; height: 34px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .brand-subtitle { color: #806f70; }
-      .top-actions, .intro .button, .intro-copy, .calendar-toolbar .arrow-group, .filters, .display-company-filter,
+      .top-actions, .intro .button, .intro-copy, .calendar-toolbar .arrow-group, .filters, .display-filters,
       .sidebar, .calendar-legend, .event-markers, .notice, dialog, .print-hide, .view-switcher,
       .admin-tools, .year-toolbar select, .year-month-header button, .date-picker,
       .date-navigation .icon-button, .plan-actions, #addDatePlanButton { display: none !important; }
@@ -618,11 +621,19 @@
       <button class="view-button" id="monthViewButton" type="button" role="tab" aria-selected="true">Month</button>
       <button class="view-button" id="dateViewButton" type="button" role="tab" aria-selected="false">Date</button>
     </nav>
-    <div class="display-company-filter">
-      <label for="companyFilter">Display by company</label>
-      <select class="select" id="companyFilter" aria-label="Display activations by company">
-        <option value="">All companies</option>
-      </select>
+    <div class="display-filters">
+      <div class="display-filter">
+        <label for="companyFilter">Display by company</label>
+        <select class="select" id="companyFilter" aria-label="Display activations by company">
+          <option value="">All companies</option>
+        </select>
+      </div>
+      <div class="display-filter">
+        <label for="universityFilter">Display by university</label>
+        <select class="select" id="universityFilter" aria-label="Display activations by university">
+          <option value="">All universities</option>
+        </select>
+      </div>
     </div>
 
     <div class="workspace" id="monthView">
@@ -809,9 +820,15 @@
             <input id="planTime" name="time" type="time">
           </div>
         </div>
-        <div class="field">
-          <label for="planLocation">Location <span class="field-hint">(optional)</span></label>
-          <input id="planLocation" name="location" maxlength="100" placeholder="Venue or area">
+        <div class="form-row">
+          <div class="field">
+            <label for="planUniversity">University <span class="field-hint">(optional)</span></label>
+            <input id="planUniversity" name="university" maxlength="100" placeholder="University name">
+          </div>
+          <div class="field">
+            <label for="planVenue">Venue <span class="field-hint">(optional)</span></label>
+            <input id="planVenue" name="venue" maxlength="100" placeholder="Venue or location">
+          </div>
         </div>
         <div class="form-row">
           <div class="field">
@@ -899,6 +916,7 @@
       var selectedDate = dateKey(2027, 0, 1);
       var viewMode = "year";
       var selectedCompany = "";
+      var selectedUniversity = "";
       var state = {
         plans: [],
         unlocked: false,
@@ -1042,9 +1060,9 @@
       }
 
       function applySavedPayload(payload) {
-        state.plans = Array.isArray(payload.plans) ? payload.plans.filter(function (plan) {
+        state.plans = Array.isArray(payload.plans) ? deduplicatePlans(payload.plans.filter(function (plan) {
           return plan && typeof plan.id === "string" && typeof plan.date === "string" && typeof plan.title === "string";
-        }) : [];
+        })) : [];
         state.profileImage = typeof payload.profileImage === "string" ? payload.profileImage : "";
         state.aboutDetails = typeof payload.aboutDetails === "string" ? payload.aboutDetails : state.aboutDetails;
         state.reminderEmails = normalizeRecipients(payload.reminderEmails || payload.reminderEmail);
@@ -1087,12 +1105,7 @@
           state.plans = seedClubSchedule();
           showNotice(error.message || "Could not load the shared calendar.");
         }
-        var knownIds = new Set();
-        state.plans = state.plans.filter(function (plan) {
-          if (knownIds.has(plan.id)) return false;
-          knownIds.add(plan.id);
-          return true;
-        });
+        var knownIds = new Set(state.plans.map(function (plan) { return plan.id; }));
         if (state.seedVersion < 2 && !initialRemoteState) {
           seedClubSchedule().forEach(function (plan) {
             var existing = state.plans.find(function (storedPlan) {
@@ -1208,9 +1221,10 @@
 
       function plansForDate(key) {
         return state.plans.filter(function (plan) {
-          return plan.date === key && plan.precision !== "month" && companyMatchesFilter(plan);
+          return plan.date === key && plan.precision !== "month" && displayFiltersMatch(plan);
         }).sort(function (a, b) {
           return compareCompanyNames(companyNameForPlan(a), companyNameForPlan(b))
+            || compareCompanyNames(universityForPlan(a), universityForPlan(b))
             || (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title);
         });
       }
@@ -1219,17 +1233,40 @@
         return sortedPlans().filter(function (plan) {
           var planDate = parseDate(plan.date);
           return planDate.getFullYear() === year && planDate.getMonth() === month;
+        }).sort(function (a, b) {
+          return compareCompanyNames(companyNameForPlan(a), companyNameForPlan(b))
+            || compareCompanyNames(universityForPlan(a), universityForPlan(b))
+            || a.date.localeCompare(b.date)
+            || (a.time || "99:99").localeCompare(b.time || "99:99")
+            || a.title.localeCompare(b.title);
         });
       }
 
       function sortedPlans() {
-        return state.plans.filter(companyMatchesFilter).sort(function (a, b) {
-          return a.date.localeCompare(b.date) || (a.time || "99:99").localeCompare(b.time || "99:99");
+        return state.plans.filter(displayFiltersMatch).sort(function (a, b) {
+          return a.date.localeCompare(b.date)
+            || compareCompanyNames(universityForPlan(a), universityForPlan(b))
+            || compareCompanyNames(companyNameForPlan(a), companyNameForPlan(b))
+            || (a.time || "99:99").localeCompare(b.time || "99:99")
+            || a.title.localeCompare(b.title);
         });
       }
 
       function companyMatchesFilter(plan) {
         return !selectedCompany || companyKey(plan) === selectedCompany;
+      }
+
+      function universityForPlan(plan) {
+        return String(plan.university || "").trim();
+      }
+
+      function universityKey(plan) {
+        return universityForPlan(plan).toLowerCase();
+      }
+
+      function displayFiltersMatch(plan) {
+        return companyMatchesFilter(plan)
+          && (!selectedUniversity || universityKey(plan) === selectedUniversity);
       }
 
       function companyNameForPlan(plan) {
@@ -1251,6 +1288,50 @@
         return companyNameForPlan(plan).toLowerCase();
       }
 
+      function venueForPlan(plan) {
+        return String(plan.venue || plan.location || "").trim();
+      }
+
+      function normalizedIdentityValue(value) {
+        return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function planIdentityKey(plan) {
+        return JSON.stringify([
+          normalizedIdentityValue(plan.date),
+          normalizedIdentityValue(plan.precision || "day"),
+          normalizedIdentityValue(plan.title),
+          normalizedIdentityValue(plan.category || "Activation"),
+          normalizedIdentityValue(plan.time),
+          normalizedIdentityValue(plan.university),
+          normalizedIdentityValue(venueForPlan(plan)),
+          normalizedIdentityValue(plan.company),
+          normalizedIdentityValue(plan.companyColor || "#3478c8"),
+          normalizedIdentityValue(plan.notes),
+          normalizedIdentityValue(plan.semester),
+          normalizedIdentityValue(plan.status || "pending"),
+          !!plan.allocated,
+          !!plan.isClub
+        ]);
+      }
+
+      function deduplicatePlans(plans) {
+        var seenIds = new Set();
+        var seenEvents = new Set();
+        var uniquePlans = [];
+        plans.forEach(function (plan) {
+          var key = planIdentityKey(plan);
+          if (seenEvents.has(key)) return;
+          seenEvents.add(key);
+          if (seenIds.has(plan.id)) {
+            plan = Object.assign({}, plan, { id: randomId() });
+          }
+          seenIds.add(plan.id);
+          uniquePlans.push(plan);
+        });
+        return uniquePlans;
+      }
+
       function groupPlansByCompany(plans) {
         var groups = new Map();
         plans.forEach(function (plan) {
@@ -1264,7 +1345,15 @@
           }
           groups.get(key).plans.push(plan);
         });
-        return Array.from(groups.values()).sort(function (a, b) {
+        return Array.from(groups.values()).map(function (group) {
+          group.plans.sort(function (a, b) {
+            return compareCompanyNames(universityForPlan(a), universityForPlan(b))
+              || a.date.localeCompare(b.date)
+              || (a.time || "99:99").localeCompare(b.time || "99:99")
+              || a.title.localeCompare(b.title);
+          });
+          return group;
+        }).sort(function (a, b) {
           return compareCompanyNames(a.name === "No company assigned" ? "" : a.name,
             b.name === "No company assigned" ? "" : b.name);
         });
@@ -1306,6 +1395,31 @@
         select.value = selectedCompany;
         var selectedEntry = selectedCompany ? companiesByKey.get(selectedCompany) : null;
         el("companyViewLegend").textContent = selectedEntry ? selectedEntry.name : "All companies";
+
+        var universitySelect = el("universityFilter");
+        var universitiesByKey = new Map();
+        state.plans.forEach(function (plan) {
+          var university = universityForPlan(plan);
+          if (university && !universitiesByKey.has(universityKey(plan))) {
+            universitiesByKey.set(universityKey(plan), university);
+          }
+        });
+        var universities = Array.from(universitiesByKey.entries()).sort(function (a, b) {
+          return compareCompanyNames(a[1], b[1]);
+        });
+        if (selectedUniversity && !universitiesByKey.has(selectedUniversity)) selectedUniversity = "";
+        universitySelect.textContent = "";
+        var allUniversitiesOption = document.createElement("option");
+        allUniversitiesOption.value = "";
+        allUniversitiesOption.textContent = "All universities";
+        universitySelect.appendChild(allUniversitiesOption);
+        universities.forEach(function (entry) {
+          var option = document.createElement("option");
+          option.value = entry[0];
+          option.textContent = entry[1];
+          universitySelect.appendChild(option);
+        });
+        universitySelect.value = selectedUniversity;
       }
 
       function updateHeader() {
@@ -1486,12 +1600,24 @@
               title.textContent = (plan.allocated ? "* " : "") + plan.title;
               details.appendChild(title);
               var dateDescription = plan.precision === "month" ? "Date not specified" : plan.time;
-              var metaText = [plan.category, dateDescription, plan.location].filter(Boolean).join(" · ");
+              var metaText = [plan.category, dateDescription].filter(Boolean).join(" · ");
               if (metaText) {
                 var meta = document.createElement("span");
                 meta.className = "year-event-meta";
                 meta.textContent = metaText;
                 details.appendChild(meta);
+              }
+              if (universityForPlan(plan)) {
+                var university = document.createElement("span");
+                university.className = "year-event-university";
+                university.textContent = "University: " + universityForPlan(plan);
+                details.appendChild(university);
+              }
+              if (venueForPlan(plan)) {
+                var venue = document.createElement("span");
+                venue.className = "year-event-venue";
+                venue.textContent = "Venue: " + venueForPlan(plan);
+                details.appendChild(venue);
               }
               details.appendChild(makePlanTags(plan, false));
               if (plan.notes) {
@@ -1601,8 +1727,15 @@
               group.plans.forEach(function (plan) {
                 var title = document.createElement("span");
                 title.className = "day-plan-title";
-                title.textContent = [plan.title, plan.time, plan.location].filter(Boolean).join(" · ");
-                title.title = [plan.title, plan.category, plan.time, plan.location, plan.notes].filter(Boolean).join(" · ");
+                title.textContent = [plan.title, plan.time].filter(Boolean).join(" · ");
+                title.title = [
+                  plan.title,
+                  plan.category,
+                  plan.time,
+                  universityForPlan(plan) ? "University: " + universityForPlan(plan) : "",
+                  venueForPlan(plan) ? "Venue: " + venueForPlan(plan) : "",
+                  plan.notes
+                ].filter(Boolean).join(" · ");
                 titles.appendChild(title);
               });
             });
@@ -1637,9 +1770,21 @@
         title.textContent = plan.title;
         var meta = document.createElement("p");
         meta.className = "plan-meta";
-        meta.textContent = [plan.category, plan.time, plan.location].filter(Boolean).join(" · ");
+        meta.textContent = [plan.category, plan.time].filter(Boolean).join(" · ");
         details.appendChild(title);
         if (meta.textContent) details.appendChild(meta);
+        if (universityForPlan(plan)) {
+          var university = document.createElement("p");
+          university.className = "plan-venue-meta";
+          university.textContent = "University: " + universityForPlan(plan);
+          details.appendChild(university);
+        }
+        if (venueForPlan(plan)) {
+          var venue = document.createElement("p");
+          venue.className = "plan-venue-meta";
+          venue.textContent = "Venue: " + venueForPlan(plan);
+          details.appendChild(venue);
+        }
         top.appendChild(details);
 
         if (state.unlocked) {
@@ -1666,8 +1811,8 @@
           notes.textContent = plan.notes;
           card.appendChild(notes);
         }
-        var venue = plan.location && !plan.location.toUpperCase().includes("TO BE CONFIRMED");
-        if (!state.unlocked && venue && state.reminderEmails.length
+        var venue = venueForPlan(plan);
+        if (!state.unlocked && venue && !venue.toUpperCase().includes("TO BE CONFIRMED") && state.reminderEmails.length
           && !eventHasPassed(plan, dateKey(today.getFullYear(), today.getMonth(), today.getDate()))) {
           var reminder = document.createElement("button");
           reminder.className = "text-button";
@@ -1750,7 +1895,8 @@
           "Fundas Promotions activity reminder",
           "Event: " + plan.title,
           "Date: " + dateText,
-          "Venue: " + (plan.location || "To be confirmed"),
+          universityForPlan(plan) ? "University: " + universityForPlan(plan) : "",
+          "Venue: " + (venueForPlan(plan) || "To be confirmed"),
           "Status: " + (statusLabels[plan.status] || "Pending"),
           plan.notes || ""
         ].filter(Boolean).join("\n");
@@ -1828,8 +1974,8 @@
         return { year: year, month: monthIndex, day: day, precision: dayMatch ? "day" : "month" };
       }
 
-      function makeImportedPlan(title, dateParts, location, semester, status, extra) {
-        var normalizedLocation = (location || "").trim();
+      function makeImportedPlan(title, dateParts, university, venue, semester, status, extra) {
+        var normalizedVenue = (venue || "").trim();
         return {
           id: randomId(),
           date: dateKey(dateParts.year, dateParts.month, dateParts.precision === "day" ? dateParts.day : 1),
@@ -1837,10 +1983,11 @@
           title: title.trim(),
           category: "Club Activation",
           time: "",
-          location: normalizedLocation,
+          university: (university || "").trim(),
+          venue: normalizedVenue,
           notes: extra || "Allocated Fundas Club semester activation.",
           semester: semester,
-          status: status || (/to be confirmed/i.test(normalizedLocation) ? "not-confirmed" : "pending"),
+          status: status || (/to be confirmed/i.test(normalizedVenue) ? "not-confirmed" : "pending"),
           company: "Fundas Club",
           companyColor: "#3478c8",
           isClub: true,
@@ -1873,7 +2020,10 @@
             if (!yearCell) continue;
             var yearNumber = Number(yearCell[1]);
             var monthIndex = group + 1;
-            var venueIndex = group + 2;
+            var nextHeader = normalizeHeader(groupedHeader[group + 2] || "");
+            var hasUniversityColumn = ["university", "institution", "school", "campus"].indexOf(nextHeader) !== -1;
+            var university = hasUniversityColumn ? row[group + 2] : "";
+            var venueIndex = group + (hasUniversityColumn ? 3 : 2);
             var title = (row[group] || "").trim();
             var monthValue = (row[monthIndex] || "").trim();
             var venue = (row[venueIndex] || "").trim();
@@ -1884,7 +2034,7 @@
             if (yearNumber > 1 && !/\b20\d{2}\b/.test(monthValue)) {
               dateParts.year = fallbackYear;
             }
-            imported.push(makeImportedPlan(title, dateParts, venue, currentSemester, "", ""));
+            imported.push(makeImportedPlan(title, dateParts, university, venue, currentSemester, "", ""));
           }
         });
 
@@ -1908,6 +2058,7 @@
         }
         var titleColumn = column(["title", "event", "program", "programme", "activation", "club"]);
         var dateColumn = column(["date", "month", "eventdate"]);
+        var universityColumn = column(["university", "institution", "school", "campus"]);
         var venueColumn = column(["venue", "location"]);
         var yearColumn = column(["year"]);
         var semesterColumn = column(["semester", "sem"]);
@@ -1928,6 +2079,7 @@
           var plan = makeImportedPlan(
             title,
             dateParts,
+            universityColumn === -1 ? "" : row[universityColumn],
             venueColumn === -1 ? "" : row[venueColumn],
             semesterColumn === -1 ? "" : String(row[semesterColumn] || "").replace(/\D/g, "").slice(0, 1),
             statusColumn === -1 ? "" : (row[statusColumn] || "").toLowerCase().replace(/\s+/g, "-"),
@@ -2092,11 +2244,9 @@
             return;
           }
           var before = state.plans;
-          var knownEvents = new Set(state.plans.map(function (plan) {
-            return [plan.date, plan.precision || "day", plan.title.toLowerCase(), plan.semester || ""].join("|");
-          }));
+          var knownEvents = new Set(state.plans.map(planIdentityKey));
           var newPlans = imported.filter(function (plan) {
-            var key = [plan.date, plan.precision || "day", plan.title.toLowerCase(), plan.semester || ""].join("|");
+            var key = planIdentityKey(plan);
             if (knownEvents.has(key)) return false;
             knownEvents.add(key);
             return true;
@@ -2120,9 +2270,9 @@
       }
 
       function downloadImportTemplate() {
-        var csv = "Event,Date,Venue,Semester,Status,Company,CompanyColor,Allocated,Notes\r\n"
-          + "MUBS (BOT),29 January 2027,FUNDAS,2,Not confirmed,Fundas Club,#3478c8,Yes,Allocated Club activation\r\n"
-          + "MUST (EOT),May 2028,TO BE CONFIRMED,2,Not confirmed,Fundas Club,#3478c8,Yes,Date not specified\r\n";
+        var csv = "Event,Date,University,Venue,Semester,Status,Company,CompanyColor,Allocated,Notes\r\n"
+          + "MUBS (BOT),29 January 2027,Makerere University,FUNDAS,2,Not confirmed,Fundas Club,#3478c8,Yes,Allocated Club activation\r\n"
+          + "MUST (EOT),May 2028,Mbarara University of Science and Technology,TO BE CONFIRMED,2,Not confirmed,Fundas Club,#3478c8,Yes,Date not specified\r\n";
         var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
@@ -2186,7 +2336,12 @@
           var title = document.createElement("strong");
           title.textContent = plan.title;
           var meta = document.createElement("span");
-          meta.textContent = (plan.precision === "month" ? "Month allocated" : formatDate(plan.date, { month: "short", year: "numeric" })) + (plan.time ? " · " + plan.time : "");
+          meta.textContent = [
+            plan.precision === "month" ? "Month allocated" : formatDate(plan.date, { month: "short", year: "numeric" }),
+            plan.time,
+            universityForPlan(plan) ? "University: " + universityForPlan(plan) : "",
+            venueForPlan(plan) ? "Venue: " + venueForPlan(plan) : ""
+          ].filter(Boolean).join(" · ");
           copy.append(title, meta);
           item.append(dateBox, copy);
           item.setAttribute("aria-label", plan.title + ", " + formatPlanDate(plan));
@@ -2223,7 +2378,16 @@
           var title = document.createElement("strong");
           title.textContent = formatPlanDate(plan) + " — " + (plan.allocated ? "* " : "") + plan.title;
           var meta = document.createElement("span");
-          meta.textContent = [plan.category, plan.semester ? "SEM" + plan.semester : "", plan.status, plan.time, plan.location, plan.company, plan.notes].filter(Boolean).join(" · ");
+          meta.textContent = [
+            plan.category,
+            plan.semester ? "SEM" + plan.semester : "",
+            plan.status,
+            plan.time,
+            universityForPlan(plan) ? "University: " + universityForPlan(plan) : "",
+            venueForPlan(plan) ? "Venue: " + venueForPlan(plan) : "",
+            plan.company,
+            plan.notes
+          ].filter(Boolean).join(" · ");
           item.append(title);
           if (meta.textContent) item.append(meta);
           list.appendChild(item);
@@ -2272,7 +2436,8 @@
                   plan.category,
                   plan.semester ? "SEM" + plan.semester : "",
                   plan.time,
-                  plan.location,
+                  universityForPlan(plan) ? "University: " + universityForPlan(plan) : "",
+                  venueForPlan(plan) ? "Venue: " + venueForPlan(plan) : "",
                   plan.company,
                   plan.notes
                 ].filter(Boolean).join(" · ");
@@ -2307,7 +2472,8 @@
           el("planTitle").value = plan.title;
           el("planCategory").value = plan.category || "Activation";
           el("planTime").value = plan.time || "";
-          el("planLocation").value = plan.location || "";
+          el("planUniversity").value = universityForPlan(plan);
+          el("planVenue").value = venueForPlan(plan);
           el("planNotes").value = plan.notes || "";
           el("planSemester").value = plan.semester || "";
           el("planStatus").value = plan.status || "pending";
@@ -2381,7 +2547,8 @@
           title: title,
           category: el("planCategory").value,
           time: el("planTime").value,
-          location: el("planLocation").value.trim(),
+          university: el("planUniversity").value.trim(),
+          venue: el("planVenue").value.trim(),
           notes: el("planNotes").value.trim(),
           semester: el("planSemester").value,
           status: el("planStatus").value,
@@ -2390,6 +2557,13 @@
           isClub: el("planCategory").value === "Club Activation" || !!(existing && existing.isClub),
           allocated: el("planAllocated").checked
         };
+        var duplicate = state.plans.some(function (item) {
+          return item.id !== plan.id && planIdentityKey(item) === planIdentityKey(plan);
+        });
+        if (duplicate) {
+          el("planError").textContent = "This exact activation is already on the calendar.";
+          return;
+        }
         if (plan.status === "confirmed" && eventHasPassed(plan, dateKey(today.getFullYear(), today.getMonth(), today.getDate()))) {
           plan.status = "done";
         }
@@ -2489,6 +2663,10 @@
         el("exportEndYear").value = String(current.year);
         el("companyFilter").addEventListener("change", function () {
           selectedCompany = this.value;
+          render();
+        });
+        el("universityFilter").addEventListener("change", function () {
+          selectedUniversity = this.value;
           render();
         });
         el("monthSelect").addEventListener("change", function () {
