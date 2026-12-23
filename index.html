@@ -58,7 +58,7 @@
     .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
     .brand-subtitle { color: #ffe8e5; font-size: 12px; }
     .brand-avatar { position: relative; display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--lime); color: var(--green-dark); font-size: 13px; font-weight: 800; }
-    .brand-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-avatar img { width: 100%; height: 100%; object-fit: contain; }
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .topbar .button-secondary {
       border-color: rgba(255,255,255,.25);
@@ -464,7 +464,7 @@
     .admin-tools > div, .admin-tools > .about-editor { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fffaf9; }
     .admin-tools > .about-editor[style*="grid-column"] { grid-column: 1 / -1; }
     .profile-preview { display: grid; width: 72px; height: 72px; margin: 0 0 10px; place-items: center; overflow: hidden; border: 3px solid white; border-radius: 50%; background: #fff0ef; box-shadow: 0 2px 10px rgba(80,24,31,.14); color: var(--green); font-weight: 800; }
-    .profile-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-preview img { width: 100%; height: 100%; object-fit: contain; }
     .print-range-only { display: none; }
     .print-year { break-after: page; }
     .print-year:last-child { break-after: auto; }
@@ -724,7 +724,7 @@
         <div>
           <span class="admin-label">Admin tools</span>
           <h3>Profile picture</h3>
-          <p>Images are automatically cropped and resized to fit the profile.</p>
+          <p>Images are automatically resized to show the full picture without cropping.</p>
           <div class="profile-preview"><span id="profilePreviewInitials" aria-hidden="true">FP</span><img id="profilePreviewImage" alt="" hidden></div>
           <div class="profile-controls">
             <label class="sr-only" for="profileUpload">Choose profile picture</label>
@@ -2598,9 +2598,6 @@
           image.onerror = function () { showNotice("That image could not be opened."); };
           image.onload = async function () {
             var canvas = document.createElement("canvas");
-            var side = Math.min(image.naturalWidth, image.naturalHeight);
-            var cropX = (image.naturalWidth - side) / 2;
-            var cropY = (image.naturalHeight - side) / 2;
             canvas.width = 320;
             canvas.height = 320;
             var context = canvas.getContext("2d");
@@ -2608,7 +2605,20 @@
               showNotice("Could not prepare the selected image.");
               return;
             }
-            context.drawImage(image, cropX, cropY, side, side, 0, 0, canvas.width, canvas.height);
+            var scale = canvas.width * .9 / Math.sqrt(
+              image.naturalWidth * image.naturalWidth + image.naturalHeight * image.naturalHeight
+            );
+            var imageWidth = image.naturalWidth * scale;
+            var imageHeight = image.naturalHeight * scale;
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(
+              image,
+              (canvas.width - imageWidth) / 2,
+              (canvas.height - imageHeight) / 2,
+              imageWidth,
+              imageHeight
+            );
             var previousImage = state.profileImage;
             state.profileImage = canvas.toDataURL("image/jpeg", .82);
             if (!await saveState()) {
